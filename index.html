@@ -1,599 +1,480 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="dark">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>MacgyCash | Control Diario, Deudas y Ahorros</title>
-    <link rel="icon" type="image/svg+xml"
-        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237B2FF7'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='28' fill='white'%3EMC%3C/text%3E%3C/svg%3E" />
+    <meta name="theme-color" content="#1565C0" />
+    <title>MacgyCash</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0F172A;
-            color: #F8FAFC;
+            background-color: #070b14;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
 
-        .brand-gradient {
-            background: linear-gradient(135deg, #7B2FF7 0%, #1565C0 100%);
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
 
-        .card-dark {
-            background-color: #1E293B;
-            border: 1px solid #334155;
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
     </style>
 </head>
 
-<body class="min-h-screen pb-24">
+<body class="min-h-screen bg-[#070b14] text-slate-100 pb-24">
 
-    <!-- PANTALLA DE LOGIN / REGISTRO FAMILIAR -->
+    <!-- PANTALLA DE AUTENTICACIÓN (LOGIN / REGISTRO) -->
     <div id="pantallaAuth" class="min-h-screen flex items-center justify-center p-4">
-        <div class="w-full max-w-md card-dark rounded-3xl p-6 space-y-4 shadow-2xl border-t-4 border-t-[#7B2FF7]">
-            <div class="flex items-center gap-3">
-                <div
-                    class="w-11 h-11 rounded-2xl brand-gradient flex items-center justify-center font-extrabold text-lg">
-                    MC
-                </div>
+        <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-xl font-extrabold text-white leading-none">MacgyCash Familiar</h1>
-                    <p class="text-xs text-slate-400 mt-1">La sesión queda abierta hasta que presiones Salir</p>
+                    <span
+                        class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#7B2FF7]/20 text-purple-300 border border-[#7B2FF7]/40">
+                        MacgyCash Cloud
+                    </span>
+                    <h1 class="text-2xl font-extrabold text-white mt-2">MacgyCash</h1>
+                    <p class="text-xs text-slate-400">Ingresa o crea tu cuenta en Firebase para sincronizar entre
+                        dispositivos.</p>
                 </div>
+                <span id="syncBadge"
+                    class="text-[11px] px-2.5 py-1 rounded-full font-semibold border bg-white/10 text-blue-100 border-white/20">
+                    Listo
+                </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs font-bold">
-                <button id="modoAuthLogin" type="button" class="py-2 rounded-lg bg-[#7B2FF7] text-white">
+            <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+                <button type="button" id="btnModoLogin"
+                    class="py-2 rounded-xl text-xs font-bold bg-[#1565C0] text-white transition">
                     Iniciar Sesión
                 </button>
-                <button id="modoAuthRegistro" type="button" class="py-2 rounded-lg text-slate-400 hover:text-white">
+                <button type="button" id="btnModoRegistro"
+                    class="py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition">
                     Crear Cuenta
                 </button>
             </div>
 
-            <div id="authMensaje" class="hidden"></div>
-
             <form id="formAuth" class="space-y-3">
-                <div id="campoNombreRegistro" class="hidden">
-                    <label class="text-[11px] text-slate-300 font-semibold block mb-1">Nombre del usuario /
-                        familiar</label>
-                    <input id="authNombre" type="text" placeholder="Ej. Ana / Carlos / Mamá"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white" />
+                <div id="campoNombreAuth" class="hidden">
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Nombre / Usuario</label>
+                    <input id="authNombre" type="text" placeholder="Ej. macgy1593"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-[#7B2FF7] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
                 </div>
 
                 <div>
-                    <label class="text-[11px] text-slate-300 font-semibold block mb-1">Correo electrónico</label>
-                    <input id="authEmail" type="email" required placeholder="familiar@correo.com"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white" />
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Correo electrónico</label>
+                    <input id="authEmail" type="email" required placeholder="correo@ejemplo.com"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-[#1565C0] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
                 </div>
 
                 <div>
-                    <label class="text-[11px] text-slate-300 font-semibold block mb-1">Contraseña</label>
-                    <input id="authPassword" type="password" required minlength="4" placeholder="••••••••"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white" />
+                    <label class="block text-[11px] font-bold text-slate-300 mb-1">Contraseña (mín. 6
+                        caracteres)</label>
+                    <input id="authPassword" type="password" required minlength="6" placeholder="••••••••"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-[#1565C0] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
                 </div>
 
-                <button id="btnSubmitAuth" type="submit"
-                    class="w-full brand-gradient hover:opacity-95 text-white font-bold text-sm rounded-xl py-3 shadow-lg transition">
-                    Entrar a Mi Espacio
+                <button type="submit" id="btnSubmitAuth"
+                    class="w-full py-3 rounded-xl text-sm font-extrabold bg-gradient-to-r from-[#1565C0] to-[#7B2FF7] hover:opacity-95 text-white shadow-lg transition">
+                    Iniciar Sesión
                 </button>
             </form>
+
+            <div id="authMensaje" class="hidden text-xs rounded-xl px-3 py-2"></div>
         </div>
     </div>
 
     <!-- CONTENEDOR PRINCIPAL DE LA APP -->
-    <div id="appShell" class="hidden">
+    <div id="appShell" class="hidden max-w-xl mx-auto">
 
-        <header class="brand-gradient shadow-lg sticky top-0 z-30">
-            <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div
-                        class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center font-extrabold text-base shrink-0">
-                        MC
+        <!-- ENCABEZADO SUPERIOR -->
+        <header
+            class="sticky top-0 z-30 bg-gradient-to-r from-[#1565C0] via-[#1e40af] to-[#7B2FF7] px-4 py-3 shadow-lg border-b border-white/10">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-extrabold tracking-tight text-white">MacgyCash</h1>
+                        <span id="fechaActualBadge"
+                            class="text-[11px] font-bold bg-black/25 text-white px-2 py-0.5 rounded-full"></span>
                     </div>
-                    <div class="min-w-0">
-                        <h1 class="text-base font-extrabold tracking-tight leading-none truncate">MacgyCash</h1>
-                        <p id="usuarioActualBadge" class="text-[11px] text-blue-100 mt-0.5 truncate">Usuario</p>
-                    </div>
+                    <p id="usuarioActualBadge" class="text-[11px] text-blue-100 truncate">Sin sesión</p>
                 </div>
 
                 <div class="flex items-center gap-1.5 shrink-0">
                     <span id="syncBadge"
-                        class="hidden sm:inline-block text-[11px] bg-white/10 text-blue-100 border border-white/20 px-2 py-1 rounded-full font-semibold">
-                        Activo
+                        class="text-[11px] px-2.5 py-1 rounded-full font-semibold border bg-white/10 text-blue-100 border-white/20">
+                        Listo
                     </span>
-                    <button id="btnReiniciarPlan" type="button"
-                        class="text-[11px] bg-black/25 hover:bg-black/40 px-2.5 py-1.5 rounded-lg transition">
-                        Limpiar 0
-                    </button>
-                    <button id="btnCerrarSesion" type="button"
-                        class="text-[11px] bg-red-600/80 hover:bg-red-600 text-white font-bold px-2.5 py-1.5 rounded-lg transition">
+                    <button type="button" id="btnCerrarSesion"
+                        class="text-[11px] font-bold bg-black/30 hover:bg-black/45 text-white px-2.5 py-1 rounded-full border border-white/15 transition">
                         Salir
                     </button>
                 </div>
             </div>
         </header>
 
-        <main class="max-w-3xl mx-auto px-4 pt-4 space-y-3">
-
-            <!-- 3 BALANCES SIEMPRE VISIBLES -->
-            <section class="grid grid-cols-3 gap-2">
-                <div class="card-dark rounded-xl p-2.5 text-center border-b-2 border-b-emerald-400">
-                    <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Balance Diario</p>
-                    <p data-bal-diario class="text-sm font-extrabold text-emerald-400 mt-0.5">+Q0.00</p>
-                </div>
-                <div class="card-dark rounded-xl p-2.5 text-center border-b-2 border-b-blue-400">
-                    <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Balance Mes</p>
-                    <p data-bal-mensual class="text-sm font-extrabold text-blue-300 mt-0.5">+Q0.00</p>
-                </div>
-                <div class="card-dark rounded-xl p-2.5 text-center border-b-2 border-b-indigo-400">
-                    <p class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Largo Plazo</p>
-                    <p data-bal-largo class="text-sm font-extrabold text-indigo-300 mt-0.5">Q0.00</p>
-                </div>
-            </section>
-
-            <!-- RECORDATORIOS PRÓXIMOS / VENCIDOS -->
-            <section id="bannerRecordatorios"
-                class="hidden card-dark rounded-2xl p-3 border-l-4 border-l-amber-400 space-y-2">
-                <p class="text-xs font-extrabold text-amber-300">⏰ Recordatorios de Fechas</p>
-                <div id="listaRecordatorios" class="space-y-1.5"></div>
-            </section>
-
-            <!-- PESTAÑA 1: HOY -->
-            <div id="vistaHoy" class="space-y-4">
-                <section class="card-dark rounded-2xl p-3.5 space-y-3">
-                    <div class="grid grid-cols-3 gap-2 items-center">
-                        <div>
-                            <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Saldo en Mano
-                            </p>
-                            <p id="kpiSaldoMano" class="text-xl font-extrabold mt-0.5 text-white">Q0.00</p>
-                        </div>
-                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
-                            <p class="text-[10px] text-amber-300 font-semibold">Inicio al Salir</p>
-                            <p id="kpiFondoInicialHoy" class="text-sm font-extrabold text-white">Q0.00</p>
-                        </div>
-                        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2">
-                            <p class="text-[10px] text-emerald-300 font-semibold">Reserva / Previo</p>
-                            <p id="kpiGananciaAnoche" class="text-sm font-extrabold text-emerald-400">+Q0.00</p>
-                        </div>
-                    </div>
-
-                    <p id="kpiProximaMetaDesc" class="text-[11px] text-amber-300 leading-tight">Sin compromisos aún.</p>
-                    <p class="text-[10px] text-slate-400">Fecha: <span id="fechaActualBadge"
-                            class="text-slate-200 font-semibold"></span></p>
-
-                    <form id="formInicioDia" class="grid grid-cols-12 gap-2 pt-2 border-t border-slate-700/80">
-                        <input id="inputFondoInicial" type="number" step="0.01" min="0"
-                            placeholder="Con cuánto sales hoy (ej. 50)"
-                            class="col-span-7 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                        <button type="submit"
-                            class="col-span-5 bg-[#1565C0] hover:bg-blue-700 text-white font-bold text-xs rounded-xl py-2 transition">
-                            Fijar Inicio Día
-                        </button>
-                        <button id="btnReiniciarJornadaHoy" type="button"
-                            class="col-span-12 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-bold text-[11px] rounded-xl py-2 transition">
-                            Reiniciar Jornada de Hoy (Conserva ganancia previa)
-                        </button>
-                    </form>
-                </section>
-
-                <section class="card-dark rounded-2xl p-3.5">
-                    <div class="flex justify-between items-center text-xs mb-1.5">
-                        <span class="text-slate-200 font-bold">Meta Diaria InDrive</span>
-                        <span id="textoMetaInDrive" class="text-purple-300 font-extrabold">Q0.00 / Q125.00 (0%)</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
-                        <div id="barraMetaInDrive"
-                            class="h-full bg-gradient-to-r from-[#7B2FF7] to-[#1565C0] transition-all duration-300"
-                            style="width: 0%;"></div>
-                    </div>
-                    <p class="text-[11px] text-slate-400 mt-1.5">Gastos hoy: <span id="kpiGastosHoy"
-                            class="text-red-300 font-bold">Q0.00</span></p>
-                </section>
-
-                <section class="card-dark rounded-2xl p-4 border-t-4 border-t-[#7B2FF7]">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <h2 class="text-sm font-bold text-white">Registro Rápido y Atajos</h2>
-                        <button id="btnToggleNuevoChip" type="button"
-                            class="text-xs font-bold bg-[#1565C0]/30 hover:bg-[#1565C0]/50 border border-[#1565C0]/60 text-blue-200 px-2.5 py-1 rounded-lg transition">
-                            + Nuevo Atajo
-                        </button>
-                    </div>
-
-                    <form id="formNuevoChip"
-                        class="hidden grid-cols-1 sm:grid-cols-4 gap-2 mb-3 p-3 rounded-xl bg-slate-900/90 border border-slate-700">
-                        <select id="chipTipo"
-                            class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white">
-                            <option value="gasto">Gasto (-)</option>
-                            <option value="ingreso">Ingreso (+)</option>
-                        </select>
-                        <input id="chipConcepto" type="text" placeholder="Concepto" required
-                            class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                        <input id="chipMonto" type="number" step="0.01" min="0.01" placeholder="Monto Q" required
-                            class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                        <button type="submit" class="bg-[#7B2FF7] text-white font-bold text-xs rounded-lg px-3 py-2">
-                            Guardar
-                        </button>
-                    </form>
-
-                    <div class="mb-3">
-                        <p class="text-[10px] uppercase tracking-wider text-purple-300 font-bold mb-1.5">Atajos de
-                            Ingreso (+)</p>
-                        <div id="chipsIngresos" class="flex flex-wrap gap-2"></div>
-                    </div>
-
-                    <div class="mb-3">
-                        <p class="text-[10px] uppercase tracking-wider text-red-300 font-bold mb-1.5">Atajos de Gasto
-                            (-)</p>
-                        <div id="chipsGastos" class="flex flex-wrap gap-2"></div>
-                    </div>
-
-                    <form id="formMovimiento" class="grid grid-cols-12 gap-2 pt-3 border-t border-slate-700/80">
-                        <select id="movTipo"
-                            class="col-span-4 bg-slate-900 border border-slate-700 rounded-xl px-2 py-2.5 text-xs text-white">
-                            <option value="gasto">Gasto (-)</option>
-                            <option value="ingreso">Ingreso (+)</option>
-                        </select>
-                        <input id="movConcepto" type="text" placeholder="Concepto del movimiento..." required
-                            class="col-span-5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-xs text-white" />
-                        <input id="movMonto" type="number" step="0.01" min="0.01" placeholder="Q" required
-                            class="col-span-3 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2.5 text-xs text-white" />
-                        <button type="submit"
-                            class="col-span-12 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-xl py-2.5 transition">
-                            Registrar Movimiento
-                        </button>
-                    </form>
-                </section>
-
-                <section class="card-dark rounded-2xl p-4">
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">Movimientos de Hoy</h2>
-                            <p class="text-[11px] text-slate-400">Solo lo registrado en la fecha actual</p>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <button id="btnDeshacerUltimo" type="button"
-                                class="text-[11px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-2.5 py-1.5 rounded-lg">
-                                Deshacer
-                            </button>
-                            <button id="btnCerrarDia" type="button"
-                                class="text-[11px] bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold px-2.5 py-1.5 rounded-lg">
-                                Cerrar Día
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="listaMovimientosHoy" class="space-y-2"></div>
-                </section>
+        <!-- BANNER DE RECORDATORIOS -->
+        <section id="bannerRecordatorios"
+            class="hidden mx-4 mt-3 bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-amber-300">🔔 Recordatorios Próximos</span>
+                <span class="text-[10px] text-amber-200/80">Vencimientos ≤ 5 días</span>
             </div>
-            <!-- Meta inDrive con suma rápida -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-white">Meta Diaria inDrive</span>
-                    <span id="textoMetaInDrive" class="font-extrabold text-purple-300">Q0.00 / Q125.00 (0%)</span>
+            <div id="listaRecordatorios" class="space-y-1.5"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: HOY (Solo balance de hoy)                       -->
+        <!-- ========================================================= -->
+        <main id="vistaHoy" class="p-4 space-y-4">
+
+            <!-- Balance exclusivo de Hoy -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Balance de Hoy</p>
+                    <p class="text-xs text-slate-400">Ingresos menos gastos del día actual</p>
                 </div>
-                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div id="barraMetaInDrive" class="bg-[#7B2FF7] h-full transition-all" style="width: 0%"></div>
+                <span data-bal-hoy class="text-sm font-extrabold text-emerald-400">+Q0.00</span>
+            </div>
+
+            <!-- Saldo en Mano + Saldo al Salir + Restante del Día Anterior -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Saldo en Mano</p>
+                        <p id="kpiSaldoMano" class="text-2xl font-extrabold mt-0.5 text-white">Q0.00</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold uppercase text-purple-300">Saldo al Salir</p>
+                        <p id="kpiSaldoAlSalir" class="text-sm font-extrabold text-white">Q0.00</p>
+                    </div>
                 </div>
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-[11px] text-slate-400">Suma rápido al ingreso de hoy:</span>
-                    <button type="button" onclick="window.sumarInDrive?.(25)"
-                        class="text-xs font-bold bg-[#7B2FF7]/30 hover:bg-[#7B2FF7]/50 border border-[#7B2FF7] text-purple-100 px-3 py-1 rounded-lg">
-                        + Q25.00 inDrive
+
+                <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs flex flex-col gap-1">
+                    <span class="text-[10px] font-bold uppercase text-slate-400">Disponible del Día Anterior (Final Día
+                        Ant. − Saldo al Salir)</span>
+                    <span id="kpiRestanteDiaAnterior" class="font-extrabold text-blue-300">Q0.00 (Ant. Q0.00 - Salida
+                        Q0.00)</span>
+                </div>
+
+                <form id="formSaldoAlSalir" class="flex items-center gap-2 pt-1">
+                    <input id="inputSaldoAlSalir" type="number" step="0.01" min="0"
+                        placeholder="Monto saldo al salir (Q)"
+                        class="flex-1 bg-slate-950 border border-slate-700 focus:border-[#7B2FF7] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                    <button type="submit"
+                        class="bg-[#7B2FF7] hover:bg-[#6a1fe6] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shrink-0">
+                        Guardar Salida
+                    </button>
+                </form>
+            </div>
+
+            <!-- Gastos Hoy y Meta Diaria inDrive -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between">
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Gastos Hoy</p>
+                    <p id="kpiGastosHoy" class="text-lg font-extrabold text-[#ff7b78] mt-1">Q0.00</p>
+                </div>
+
+                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-white">Meta Diaria inDrive</span>
+                        <span id="textoMetaInDrive" class="font-extrabold text-purple-300">Q0.00 / Q125.00 (0%)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="barraMetaInDrive" class="bg-[#7B2FF7] h-full transition-all" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registro Rápido de Movimiento -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-extrabold text-white">Registro Rápido</h2>
+                    <button type="button" id="btnDeshacerMov"
+                        class="text-[11px] font-semibold text-slate-300 hover:text-white bg-slate-800 px-2.5 py-1 rounded-lg transition">
+                        ↩ Deshacer último
                     </button>
                 </div>
-            </div>
 
-            <!-- Acumulado de ganancias por día -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center">
-                <div>
-                    <p class="text-[10px] text-slate-400 uppercase">Ganancia Hoy</p>
-                    <p id="kpiGananciaHoy" class="text-sm font-extrabold text-emerald-400">Q0.00</p>
-                </div>
-                <div>
-                    <p class="text-[10px] text-slate-400 uppercase">Prom. / Día</p>
-                    <p id="kpiPromedioGananciaDia" class="text-sm font-extrabold text-blue-300">Q0.00</p>
-                </div>
-                <div>
-                    <p class="text-[10px] text-slate-400 uppercase">Acum. Total</p>
-                    <p id="kpiGananciaAcumuladaTotal" class="text-sm font-extrabold text-purple-300">Q0.00</p>
-                </div>
-            </div>
-
-            <!-- Dashboard de gastos en % (Hoy y Mes) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-                    <p class="text-xs font-extrabold text-white mb-2">Gastos Hoy (%)</p>
-                    <div id="dashboardGastosHoy" class="space-y-2"></div>
-                </div>
-                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
-                    <p class="text-xs font-extrabold text-white mb-2">Gastos Acumulados del Mes (%)</p>
-                    <div id="dashboardGastosMes" class="space-y-2"></div>
-                </div>
-            </div>
-
-            <!-- Historial de días anteriores -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-                <p class="text-xs font-extrabold text-white">Historial de Días Anteriores</p>
-                <div id="historialDiasAnteriores" class="space-y-2"></div>
-            </div>
-
-            <!-- PESTAÑA 2: PAGOS PRÓXIMOS Y TARJETAS -->
-            <div id="vistaTodo" class="hidden space-y-4">
-                <section
-                    class="card-dark rounded-2xl p-4 border-l-4 border-l-[#E53935] flex items-center justify-between gap-2">
-                    <div>
-                        <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Cuotas / Mínimos
-                            del Mes</p>
-                        <p id="kpiPendienteCritico" class="text-2xl font-extrabold text-[#E53935] mt-0.5">Q0.00</p>
-                        <p class="text-[11px] text-slate-400">En Balance Mes cuenta el mínimo/cuota; en Largo Plazo el
-                            saldo total</p>
+                <form id="formMovimientoRapido" class="space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="movTipo"
+                            class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            <option value="ingreso">Ingreso (+)</option>
+                            <option value="gasto">Gasto (-)</option>
+                        </select>
+                        <input id="movMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q"
+                            class="bg-slate-950 border border-slate-700 focus:border-[#1565C0] rounded-xl px-3 py-2 text-xs text-white outline-none" />
                     </div>
-                    <div class="flex flex-col items-end gap-1.5">
-                        <span id="progresoPagosBadge"
-                            class="text-xs font-bold bg-[#1565C0]/30 text-blue-300 px-3 py-1 rounded-full">
-                            0 / 0 pagados
-                        </span>
-                        <button id="btnToggleNuevoCompromiso" type="button"
-                            class="text-xs font-bold bg-[#7B2FF7] hover:bg-[#6922db] text-white px-3 py-1.5 rounded-xl transition">
-                            + Nuevo Registro
-                        </button>
-                    </div>
-                </section>
-
-                <form id="formNuevoCompromiso"
-                    class="hidden card-dark rounded-2xl p-4 space-y-3 border-t-4 border-t-[#7B2FF7]">
-                    <p class="text-xs font-bold text-purple-300">Agregar Préstamo, Pago o Tarjeta desde 0</p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <div>
-                            <label class="text-[10px] text-slate-400 block mb-0.5">Tipo de registro</label>
-                            <select id="ncTipoInstrumento"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-                                <option value="prestamo">Préstamo / Pago / Compromiso</option>
-                                <option value="tarjeta">Tarjeta de Crédito (Mínimo + Saldo Total)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="text-[10px] text-amber-300 block mb-0.5">Fecha de vencimiento /
-                                recordatorio</label>
-                            <input id="ncFechaVence" type="date"
-                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                        </div>
+                        <input id="movConcepto" type="text" required placeholder="Concepto (ej. Viaje, Gasolina)"
+                            class="bg-slate-950 border border-slate-700 focus:border-[#1565C0] rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                        <input id="movCategoria" type="text" placeholder="Categoría (ej. InDrive, Gasolina)"
+                            class="bg-slate-950 border border-slate-700 focus:border-[#7B2FF7] rounded-xl px-3 py-2 text-xs text-white outline-none" />
                     </div>
-
-                    <div id="filaNombreYPlazo" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <input id="ncNombre" type="text" placeholder="Nombre (ej. Visa BAM o Préstamo)" required
-                            class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                        <div id="bloquePlazoPrestamo">
-                            <input id="ncPlazo" type="number" min="1" max="120" value="1" required
-                                class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                            <span class="text-[9px] text-slate-400">Plazo (meses/cuotas)</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label id="lblCuotaOMinimo" class="text-[10px] text-emerald-300 block mb-0.5">Cuota / Pago de
-                            Este Mes (Q) — va al Balance Mes</label>
-                        <input id="ncCuotaMes" type="number" step="0.01" min="0.01" placeholder="Ej. 350.00" required
-                            class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                    </div>
-
-                    <!-- Campos cuando es Tarjeta de Crédito -->
-                    <div id="camposTarjeta"
-                        class="hidden space-y-2 p-3 rounded-xl bg-slate-900/90 border border-purple-500/40">
-                        <p class="text-[11px] font-bold text-purple-300">Detalle de Tarjeta de Crédito</p>
-                        <div>
-                            <label class="text-[10px] text-indigo-300 block mb-0.5">Saldo Total Actual de la Tarjeta (Q)
-                                — va a Largo Plazo</label>
-                            <input id="ncSaldoTarjeta" type="number" step="0.01" min="0" placeholder="Ej. 4800.00"
-                                class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                        </div>
-                    </div>
-
-                    <!-- Campos cuando es Préstamo con Plazo > 1 mes -->
-                    <div id="camposPlazoMayorA1"
-                        class="hidden space-y-2.5 p-3 rounded-xl bg-slate-900/90 border border-indigo-500/40">
-                        <p class="text-[11px] font-bold text-indigo-300">Detalle de Préstamo a Plazos (&gt; 1 mes)</p>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] text-indigo-300 block mb-0.5">Saldo Total Préstamo (Q)</label>
-                                <input id="ncSaldoTotal" type="number" step="0.01" min="0" placeholder="Ej. 38574.37"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-emerald-300 block mb-0.5">Cuotas Ya Pagadas</label>
-                                <input id="ncPagadas" type="number" min="0" value="0"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="text-[10px] text-red-300 block mb-0.5">Cuotas Vencidas / Atrasadas</label>
-                                <input id="ncAtrasadas" type="number" min="0" value="0"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-amber-300 block mb-0.5">Cuotas Por Vencer</label>
-                                <input id="ncPorVencer" type="number" min="0" value="1"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <input id="ncNota" type="text" placeholder="Nota opcional (ej. Corte, convenio o referencia)"
-                        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
 
                     <button type="submit"
-                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl py-2.5 transition">
-                        Guardar Registro
+                        class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-[#1565C0] hover:bg-[#1254a1] text-white transition">
+                        Registrar Movimiento
+                    </button>
+                </form>
+            </div>
+
+            <!-- Atajos Frecuentes -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-extrabold text-white">Atajos Frecuentes</h2>
+                    <button type="button" id="btnToggleNuevoAtajo"
+                        class="text-[11px] font-bold bg-[#7B2FF7]/25 hover:bg-[#7B2FF7]/40 border border-[#7B2FF7]/60 text-purple-200 px-2.5 py-1 rounded-lg transition">
+                        + Nuevo Atajo
+                    </button>
+                </div>
+
+                <form id="formNuevoAtajo"
+                    class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3 space-y-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="atajoTipo"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <option value="ingreso">Ingreso</option>
+                            <option value="gasto">Gasto</option>
+                        </select>
+                        <input id="atajoMonto" type="number" step="0.01" min="0.01" required placeholder="Monto Q"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="atajoConcepto" type="text" required placeholder="Concepto"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="atajoCategoria" type="text" placeholder="Categoría"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <button type="submit" class="w-full py-2 rounded-lg text-xs font-bold bg-[#7B2FF7] text-white">
+                        Guardar Atajo
                     </button>
                 </form>
 
-                <section class="card-dark rounded-2xl p-4">
-                    <div class="mb-3">
-                        <h2 class="text-sm font-bold text-white">Pagos Próximos, Préstamos y Tarjetas</h2>
-                        <p class="text-[11px] text-slate-400">Toca cualquier registro para ver detalle y descargar
-                            recordatorio .ics</p>
-                    </div>
-                    <div id="listaDeudasMobile" class="space-y-2.5"></div>
-                </section>
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold uppercase text-purple-300">Ingresos rápidos</p>
+                    <div id="chipsIngresos" class="flex flex-wrap gap-2"></div>
+                </div>
 
-                <section class="card-dark rounded-2xl p-4">
-                    <div class="mb-3">
-                        <h2 class="text-sm font-bold text-white">Historial General de Movimientos</h2>
-                    </div>
-                    <div id="listaMovimientosTodos" class="space-y-2"></div>
-                </section>
+                <div class="space-y-2 pt-1">
+                    <p class="text-[10px] font-bold uppercase text-red-300">Gastos rápidos</p>
+                    <div id="chipsGastos" class="flex flex-wrap gap-2"></div>
+                </div>
             </div>
 
-            <!-- PESTAÑA 3: LARGO PLAZO (SEPARADO EN PRÉSTAMOS Y TARJETAS) -->
-            <div id="vistaLargas" class="hidden space-y-4">
-                <section class="grid grid-cols-2 gap-3">
-                    <div class="card-dark rounded-2xl p-3.5 border-t-4 border-t-indigo-500">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Saldo Total Largo
-                            Plazo</p>
-                        <p id="kpiTotalDeudasLargas" class="text-xl sm:text-2xl font-extrabold text-indigo-300 mt-0.5">
-                            Q0.00</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Préstamos + tarjetas</p>
-                    </div>
-
-                    <div class="card-dark rounded-2xl p-3.5 border-t-4 border-t-emerald-500">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cuotas / Mínimos
-                            Mes</p>
-                        <p id="kpiCuotasMesLargas" class="text-xl sm:text-2xl font-extrabold text-emerald-300 mt-0.5">
-                            Q0.00</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Lo que impacta el mes</p>
-                    </div>
-                </section>
-
-                <!-- 1. Bloque exclusivo de Préstamos a Cuotas -->
-                <section class="card-dark rounded-2xl p-4 space-y-3 border-t-4 border-t-blue-500">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">Préstamos a Cuotas (&gt; 1 Mes)</h2>
-                            <p class="text-[11px] text-slate-400">Control de cuotas pagadas, atrasadas y por vencer</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[10px] text-slate-400 uppercase">Saldo Préstamos</p>
-                            <p id="subSaldoPrestamos" class="text-sm font-extrabold text-indigo-300">Q0.00</p>
-                        </div>
-                    </div>
-                    <div id="listaPrestamosLargos" class="space-y-3"></div>
-                </section>
-
-                <!-- 2. Bloque exclusivo de Tarjetas de Crédito -->
-                <section class="card-dark rounded-2xl p-4 space-y-3 border-t-4 border-t-[#7B2FF7]">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">Tarjetas de Crédito</h2>
-                            <p class="text-[11px] text-slate-400">Saldo total en Largo Plazo y pago mínimo en Balance
-                                Mes</p>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-[10px] text-slate-400 uppercase">Saldo Tarjetas</p>
-                            <p id="subSaldoTarjetas" class="text-sm font-extrabold text-purple-300">Q0.00</p>
-                        </div>
-                    </div>
-                    <div id="listaTarjetasLargas" class="space-y-3"></div>
-                </section>
-            </div>
-
-            <!-- PESTAÑA 4: APARTADO DE PLANES DE AHORRO -->
-            <div id="vistaAhorros" class="hidden space-y-4">
-                <section class="grid grid-cols-2 gap-3">
-                    <div class="card-dark rounded-2xl p-3.5 border-t-4 border-t-emerald-500">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Total Ahorrado</p>
-                        <p id="kpiTotalAhorrado" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">
-                            Q0.00</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Acumulado en tus metas</p>
-                    </div>
-                    <div class="card-dark rounded-2xl p-3.5 border-t-4 border-t-[#7B2FF7]">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Suma de Metas</p>
-                        <p id="kpiTotalMetasAhorro" class="text-xl sm:text-2xl font-extrabold text-purple-300 mt-0.5">
-                            Q0.00</p>
-                        <p class="text-[11px] text-slate-400 mt-0.5">Objetivo total planes</p>
-                    </div>
-                </section>
-
-                <section class="card-dark rounded-2xl p-4 space-y-3">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <h2 class="text-sm font-bold text-white">Planes de Ahorro</h2>
-                            <p class="text-[11px] text-slate-400">Crea metas con fecha y ve reflejado tu ahorro</p>
-                        </div>
-                        <button id="btnToggleNuevoAhorro" type="button"
-                            class="text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-xl transition">
-                            + Nuevo Plan de Ahorro
-                        </button>
-                    </div>
-
-                    <form id="formNuevoAhorro"
-                        class="hidden space-y-2.5 p-3.5 rounded-xl bg-slate-900/95 border border-slate-700">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                            <input id="ahNombre" type="text" placeholder="Nombre del plan (ej. Fondo Emergencia)"
-                                required
-                                class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-                            <input id="ahMeta" type="number" step="0.01" min="1"
-                                placeholder="Meta objetivo Q (ej. 5000)" required
-                                class="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            <div>
-                                <label class="text-[10px] text-slate-400 block mb-0.5">Ahorro inicial hoy (Q)</label>
-                                <input id="ahInicial" type="number" step="0.01" min="0" value="0"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-emerald-300 block mb-0.5">Abono rápido botón (Q)</label>
-                                <input id="ahAporte" type="number" step="0.01" min="0" value="50"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                            <div>
-                                <label class="text-[10px] text-amber-300 block mb-0.5">Fecha meta / recordatorio</label>
-                                <input id="ahFechaMeta" type="date"
-                                    class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-                            </div>
-                        </div>
-
-                        <button type="submit"
-                            class="w-full bg-[#7B2FF7] hover:bg-[#6922db] text-white font-bold text-xs rounded-xl py-2.5 transition">
-                            Crear Plan de Ahorro
-                        </button>
-                    </form>
-
-                    <div id="listaPlanesAhorro" class="space-y-3"></div>
-                </section>
+            <!-- Movimientos de Hoy -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-extrabold text-white">Movimientos de Hoy</h2>
+                <div id="listaMovimientosHoy" class="space-y-2"></div>
             </div>
 
         </main>
 
-        <!-- BARRA INFERIOR DE 4 PESTAÑAS -->
-        <nav class="fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-2 py-2">
-            <div class="max-w-3xl mx-auto flex items-center gap-1.5 text-[10px]">
-                <button id="tabBtnHoy" type="button"
-                    class="flex-1 py-2 px-1 flex flex-col items-center justify-center text-white bg-[#7B2FF7] rounded-xl font-bold shadow transition">
-                    <span>Hoy</span>
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: MES / PAGOS & TARJETAS (Solo balance del mes)  -->
+        <!-- ========================================================= -->
+        <section id="vistaTodo" class="hidden p-4 space-y-4">
+
+            <!-- Balance exclusivo del Mes -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Balance del Mes</p>
+                    <p class="text-xs text-slate-400">Ingresos del mes menos gastos y cuotas pendientes</p>
+                </div>
+                <span data-bal-mes class="text-sm font-extrabold text-blue-300">+Q0.00</span>
+            </div>
+
+            <!-- Pagos / Tarjetas + Total Acumulado Día a Día a un lado -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5">
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Pagos / Tarjetas (Mes)</p>
+                    <p id="kpiPendienteCritico" class="text-lg font-extrabold text-amber-300 mt-1">Q0.00</p>
+                </div>
+                <div class="bg-slate-900/95 border border-[#7B2FF7]/40 rounded-2xl p-3.5">
+                    <p class="text-[10px] font-bold uppercase text-purple-300">Total Acumulado Día a Día</p>
+                    <p id="kpiTotalAcumuladoDias" class="text-lg font-extrabold text-emerald-400 mt-1">Q0.00</p>
+                </div>
+            </div>
+
+            <!-- Nuevo Compromiso / Tarjeta / Préstamo -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-extrabold text-white">Pagos / Tarjetas</h2>
+                    <span id="progresoPagosBadge"
+                        class="text-[11px] font-bold bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 / 0
+                        pagados</span>
+                </div>
+
+                <form id="formCompromiso" class="space-y-2.5 bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="compNombre" type="text" required placeholder="Nombre (ej. Préstamo, Visa)"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <select id="compTipo"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                            <option value="prestamo">Préstamo / Pago</option>
+                            <option value="tarjeta">Tarjeta de Crédito</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="compCuota" type="number" step="0.01" min="0" required placeholder="Cuota / Mín. Q"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="compSaldo" type="number" step="0.01" min="0" placeholder="Saldo Total Q"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="compPlazo" type="number" min="1" placeholder="Cuotas (meses)"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="compFecha" type="date"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="compNota" type="text" placeholder="Nota opcional"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <button type="submit"
+                        class="w-full py-2 rounded-lg text-xs font-bold bg-[#1565C0] hover:bg-[#1254a1] text-white">
+                        + Agregar Compromiso
+                    </button>
+                </form>
+
+                <div id="listaDeudasMobile" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Historial de Movimientos -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-extrabold text-white">Todos los Movimientos</h2>
+                <div id="listaMovimientosTodos" class="space-y-2"></div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 3: LARGAS (Solo balance de largo plazo)           -->
+        <!-- ========================================================= -->
+        <section id="vistaLargas" class="hidden p-4 space-y-4">
+
+            <!-- Balance exclusivo de Largo Plazo -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                    <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Balance Largo Plazo</p>
+                    <p class="text-xs text-slate-400">Saldo total acumulado en préstamos y tarjetas</p>
+                </div>
+                <span data-bal-largo class="text-sm font-extrabold text-indigo-300">Q0.00</span>
+            </div>
+
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4">
+                <p class="text-[10px] font-bold uppercase text-slate-400">Deuda Total a Largo Plazo</p>
+                <p id="kpiTotalDeudasLargas" class="text-2xl font-extrabold text-indigo-300 mt-1">Q0.00</p>
+            </div>
+
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-extrabold text-white">Préstamos a Plazo</h2>
+                <div id="listaPrestamosLargos" class="space-y-2.5"></div>
+            </div>
+
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-extrabold text-white">Tarjetas de Crédito</h2>
+                <div id="listaTarjetasLargas" class="space-y-2.5"></div>
+            </div>
+
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 4: AHORROS & RESUMEN (Ganancias + % Gastos/Ing.)  -->
+        <!-- ========================================================= -->
+        <section id="vistaAhorros" class="hidden p-4 space-y-4">
+
+            <!-- Ganancia Hoy / Promedio Día / Acumulado Total -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 grid grid-cols-3 gap-2 text-center">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Ganancia Hoy</p>
+                    <p id="kpiGananciaHoy" class="text-sm font-extrabold text-emerald-400 mt-0.5">+Q0.00</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Prom. / Día</p>
+                    <p id="kpiPromedioGananciaDia" class="text-sm font-extrabold text-blue-300 mt-0.5">+Q0.00</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Acum. Total</p>
+                    <p id="kpiGananciaAcumuladaTotal" class="text-sm font-extrabold text-purple-300 mt-0.5">+Q0.00</p>
+                </div>
+            </div>
+
+            <!-- Consolidado de Gastos Diarios (% sobre ingresos del día) -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-extrabold text-white">Consolidado Gastos Diarios (% de Ingresos)</h2>
+                <div id="consolidadoGastosDia" class="space-y-2"></div>
+            </div>
+
+            <!-- Acumulado de Gastos del Mes (% sobre ingresos del mes) -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+                <h2 class="text-sm font-extrabold text-white">Acumulado Gastos del Mes (% de Ingresos)</h2>
+                <div id="acumuladoGastosMes" class="space-y-2"></div>
+            </div>
+
+            <!-- Planes de Ahorro -->
+            <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase text-emerald-300">Total Ahorrado</p>
+                        <p id="kpiTotalAhorrado" class="text-xl font-extrabold text-emerald-400">Q0.00</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-[10px] font-bold uppercase text-slate-400">Metas</p>
+                        <p id="kpiTotalMetasAhorro" class="text-sm font-extrabold text-white">Q0.00</p>
+                    </div>
+                </div>
+
+                <form id="formAhorro" class="space-y-2 bg-slate-950/75 border border-slate-800 rounded-xl p-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="ahorroNombre" type="text" required placeholder="Nombre del plan"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="ahorroMeta" type="number" step="0.01" min="1" required placeholder="Meta Q"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="ahorroInicial" type="number" step="0.01" min="0" placeholder="Ahorro inicial Q"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="ahorroAporte" type="number" step="0.01" min="0" placeholder="Abono sugerido Q"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <button type="submit"
+                        class="w-full py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+                        + Nuevo Plan de Ahorro
+                    </button>
+                </form>
+
+                <div id="listaPlanesAhorro" class="space-y-2.5"></div>
+            </div>
+
+        </section>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+        <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-2 py-1.5">
+            <div class="max-w-xl mx-auto flex items-center gap-1 text-[11px]">
+                <button type="button" id="tabBtnHoy"
+                    class="flex-1 py-2 px-1 flex flex-col items-center justify-center rounded-xl bg-[#7B2FF7] text-white font-bold shadow transition">
+                    <span>HOY</span>
                 </button>
-                <button id="tabBtnTodo" type="button"
+                <button type="button" id="tabBtnTodo"
                     class="flex-1 py-2 px-1 flex flex-col items-center justify-center text-slate-400 hover:text-white rounded-xl font-medium transition">
-                    <span>Pagos / Tarjetas</span>
+                    <span>MES</span>
                 </button>
-                <button id="tabBtnLargas" type="button"
+                <button type="button" id="tabBtnLargas"
                     class="flex-1 py-2 px-1 flex flex-col items-center justify-center text-slate-400 hover:text-white rounded-xl font-medium transition">
-                    <span>Largo Plazo</span>
+                    <span>LARGAS</span>
                 </button>
-                <button id="tabBtnAhorros" type="button"
+                <button type="button" id="tabBtnAhorros"
                     class="flex-1 py-2 px-1 flex flex-col items-center justify-center text-slate-400 hover:text-white rounded-xl font-medium transition">
-                    <span>Ahorros</span>
+                    <span>RESUMEN</span>
                 </button>
             </div>
         </nav>
+
     </div>
 
     <script type="module">
@@ -603,229 +484,141 @@
             registrarUsuarioFamiliar,
             cerrarSesionFamiliar,
             cambiarVista,
-            establecerFondoInicialDia,
-            iniciarNuevaJornadaHoy,
-            seleccionarDeuda,
+            establecerSaldoAlSalir,
             registrarMovimiento,
             deshacerUltimoMovimiento,
             usarChipFrecuente,
             agregarChipFrecuente,
             eliminarChipFrecuente,
             agregarDeudaOCompromiso,
-            ajustarCuotaDeuda,
-            eliminarDeudaLarga,
             pagarCompromiso,
             deshacerPago,
+            eliminarDeudaLarga,
+            seleccionarDeuda,
             crearPlanAhorro,
             abonarAhorro,
             eliminarPlanAhorro,
-            descargarRecordatorioICS,
-            cerrarDia,
-            resetearPlanDiciembre
-        } from "./app.js?v=13";
+            descargarRecordatorioICS
+        } from "./app.js?v=14";
 
-        let modoAuth = "login";
-        const btnModoLogin = document.getElementById("modoAuthLogin");
-        const btnModoRegistro = document.getElementById("modoAuthRegistro");
-        const campoNombre = document.getElementById("campoNombreRegistro");
+        let modoRegistro = false;
+        const btnModoLogin = document.getElementById("btnModoLogin");
+        const btnModoRegistro = document.getElementById("btnModoRegistro");
+        const campoNombreAuth = document.getElementById("campoNombreAuth");
         const btnSubmitAuth = document.getElementById("btnSubmitAuth");
 
-        btnModoLogin.addEventListener("click", () => {
-            modoAuth = "login";
-            btnModoLogin.className = "py-2 rounded-lg bg-[#7B2FF7] text-white";
-            btnModoRegistro.className = "py-2 rounded-lg text-slate-400 hover:text-white";
-            campoNombre.classList.add("hidden");
-            btnSubmitAuth.textContent = "Entrar a Mi Espacio";
-        });
+        function setModoAuth(registro) {
+            modoRegistro = registro;
+            campoNombreAuth.classList.toggle("hidden", !registro);
+            btnSubmitAuth.textContent = registro ? "Crear Cuenta" : "Iniciar Sesión";
+            btnModoLogin.className = registro
+                ? "py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition"
+                : "py-2 rounded-xl text-xs font-bold bg-[#1565C0] text-white transition";
+            btnModoRegistro.className = registro
+                ? "py-2 rounded-xl text-xs font-bold bg-[#7B2FF7] text-white transition"
+                : "py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition";
+        }
 
-        btnModoRegistro.addEventListener("click", () => {
-            modoAuth = "registro";
-            btnModoRegistro.className = "py-2 rounded-lg bg-[#7B2FF7] text-white";
-            btnModoLogin.className = "py-2 rounded-lg text-slate-400 hover:text-white";
-            campoNombre.classList.remove("hidden");
-            btnSubmitAuth.textContent = "Crear Cuenta y Empezar";
-        });
+        btnModoLogin?.addEventListener("click", () => setModoAuth(false));
+        btnModoRegistro?.addEventListener("click", () => setModoAuth(true));
 
-        document.getElementById("formAuth").addEventListener("submit", async (e) => {
+        document.getElementById("formAuth")?.addEventListener("submit", async (e) => {
             e.preventDefault();
-            const nombre = document.getElementById("authNombre").value;
-            const email = document.getElementById("authEmail").value;
-            const password = document.getElementById("authPassword").value;
-            if (modoAuth === "registro") {
+            const nombre = document.getElementById("authNombre")?.value || "";
+            const email = document.getElementById("authEmail")?.value || "";
+            const password = document.getElementById("authPassword")?.value || "";
+            if (modoRegistro) {
                 await registrarUsuarioFamiliar({ nombre, email, password });
             } else {
                 await iniciarSesionFamiliar({ email, password, nombre });
             }
         });
 
-        document.getElementById("btnCerrarSesion").addEventListener("click", cerrarSesionFamiliar);
-        document.getElementById("btnReiniciarPlan").addEventListener("click", resetearPlanDiciembre);
-        document.getElementById("tabBtnHoy").addEventListener("click", () => cambiarVista("hoy"));
-        document.getElementById("tabBtnTodo").addEventListener("click", () => cambiarVista("todo"));
-        document.getElementById("tabBtnLargas").addEventListener("click", () => cambiarVista("largas"));
-        document.getElementById("tabBtnAhorros").addEventListener("click", () => cambiarVista("ahorros"));
+        document.getElementById("btnCerrarSesion")?.addEventListener("click", cerrarSesionFamiliar);
 
-        const selectTipoInstrumento = document.getElementById("ncTipoInstrumento");
-        const bloquePlazoPrestamo = document.getElementById("bloquePlazoPrestamo");
-        const inputPlazo = document.getElementById("ncPlazo");
-        const lblCuotaOMinimo = document.getElementById("lblCuotaOMinimo");
-        const camposTarjeta = document.getElementById("camposTarjeta");
-        const camposPlazoMayorA1 = document.getElementById("camposPlazoMayorA1");
+        document.getElementById("tabBtnHoy")?.addEventListener("click", () => cambiarVista("hoy"));
+        document.getElementById("tabBtnTodo")?.addEventListener("click", () => cambiarVista("todo"));
+        document.getElementById("tabBtnLargas")?.addEventListener("click", () => cambiarVista("largas"));
+        document.getElementById("tabBtnAhorros")?.addEventListener("click", () => cambiarVista("ahorros"));
 
-        function actualizarCamposInstrumento() {
-            const esTarjeta = selectTipoInstrumento.value === "tarjeta";
-            bloquePlazoPrestamo.classList.toggle("hidden", esTarjeta);
-            camposTarjeta.classList.toggle("hidden", !esTarjeta);
-
-            if (esTarjeta) {
-                lblCuotaOMinimo.textContent = "Pago Mínimo de Este Mes (Q) — va al Balance Mes";
-                camposPlazoMayorA1.classList.add("hidden");
-            } else {
-                lblCuotaOMinimo.textContent = "Cuota / Pago de Este Mes (Q) — va al Balance Mes";
-                const meses = parseInt(inputPlazo.value, 10) || 1;
-                camposPlazoMayorA1.classList.toggle("hidden", meses <= 1);
-            }
-        }
-
-        selectTipoInstrumento.addEventListener("change", actualizarCamposInstrumento);
-        inputPlazo.addEventListener("input", actualizarCamposInstrumento);
-        inputPlazo.addEventListener("change", actualizarCamposInstrumento);
-
-        document.getElementById("btnToggleNuevoCompromiso").addEventListener("click", () => {
-            document.getElementById("formNuevoCompromiso").classList.toggle("hidden");
-            actualizarCamposInstrumento();
-        });
-
-        document.getElementById("formNuevoCompromiso").addEventListener("submit", (e) => {
+        document.getElementById("formSaldoAlSalir")?.addEventListener("submit", (e) => {
             e.preventDefault();
-            const esTarjeta = selectTipoInstrumento.value === "tarjeta";
-            agregarDeudaOCompromiso({
-                nombre: document.getElementById("ncNombre").value,
-                tipoInstrumento: selectTipoInstrumento.value,
-                fechaVencimiento: document.getElementById("ncFechaVence").value,
-                plazoMeses: esTarjeta ? 1 : inputPlazo.value,
-                cuotaMensual: document.getElementById("ncCuotaMes").value,
-                saldoTotal: esTarjeta ? document.getElementById("ncSaldoTarjeta").value : document.getElementById("ncSaldoTotal").value,
-                cuotasPagadas: document.getElementById("ncPagadas").value,
-                cuotasAtrasadas: document.getElementById("ncAtrasadas").value,
-                cuotasPorVencer: document.getElementById("ncPorVencer").value,
-                nota: document.getElementById("ncNota").value
-            });
-            e.target.reset();
-            inputPlazo.value = "1";
-            selectTipoInstrumento.value = "prestamo";
-            actualizarCamposInstrumento();
-            e.target.classList.add("hidden");
+            const input = document.getElementById("inputSaldoAlSalir");
+            establecerSaldoAlSalir(input.value);
+            input.value = "";
         });
 
-        document.getElementById("btnToggleNuevoAhorro").addEventListener("click", () => {
-            document.getElementById("formNuevoAhorro").classList.toggle("hidden");
-        });
-
-        document.getElementById("formNuevoAhorro").addEventListener("submit", (e) => {
+        document.getElementById("formMovimientoRapido")?.addEventListener("submit", (e) => {
             e.preventDefault();
-            crearPlanAhorro({
-                nombre: document.getElementById("ahNombre").value,
-                metaMonto: document.getElementById("ahMeta").value,
-                ahorroInicial: document.getElementById("ahInicial").value,
-                aporteSugerido: document.getElementById("ahAporte").value,
-                fechaMeta: document.getElementById("ahFechaMeta").value
-            });
-            e.target.reset();
-            e.target.classList.add("hidden");
+            const tipo = document.getElementById("movTipo").value;
+            const monto = document.getElementById("movMonto").value;
+            const concepto = document.getElementById("movConcepto").value;
+            const categoria = document.getElementById("movCategoria").value || (tipo === "ingreso" ? "Ingreso Manual" : "Gasto Operativo");
+            registrarMovimiento({ tipo, concepto, monto, categoria });
+            document.getElementById("movMonto").value = "";
+            document.getElementById("movConcepto").value = "";
         });
 
-        document.getElementById("formInicioDia").addEventListener("submit", (e) => {
-            e.preventDefault();
-            establecerFondoInicialDia(document.getElementById("inputFondoInicial").value);
-            e.target.reset();
+        document.getElementById("btnDeshacerMov")?.addEventListener("click", deshacerUltimoMovimiento);
+
+        document.getElementById("btnToggleNuevoAtajo")?.addEventListener("click", () => {
+            document.getElementById("formNuevoAtajo")?.classList.toggle("hidden");
         });
 
-        document.getElementById("btnReiniciarJornadaHoy").addEventListener("click", () => {
-            const inputVal = document.getElementById("inputFondoInicial").value;
-            const fondo = inputVal !== "" ? Number(inputVal) : 0;
-            if (confirm(`¿Reiniciar la jornada de HOY con fondo inicial de Q${(fondo || 0).toFixed(2)}? Tu ganancia previa se conservará.`)) {
-                iniciarNuevaJornadaHoy(fondo);
-                document.getElementById("inputFondoInicial").value = "";
-            }
-        });
-
-        document.getElementById("btnToggleNuevoChip").addEventListener("click", () => {
-            const formChip = document.getElementById("formNuevoChip");
-            formChip.classList.toggle("hidden");
-            formChip.classList.toggle("grid");
-        });
-
-        document.getElementById("formNuevoChip").addEventListener("submit", (e) => {
+        document.getElementById("formNuevoAtajo")?.addEventListener("submit", (e) => {
             e.preventDefault();
             agregarChipFrecuente({
-                tipo: document.getElementById("chipTipo").value,
-                concepto: document.getElementById("chipConcepto").value,
-                monto: document.getElementById("chipMonto").value
+                tipo: document.getElementById("atajoTipo").value,
+                monto: document.getElementById("atajoMonto").value,
+                concepto: document.getElementById("atajoConcepto").value,
+                categoria: document.getElementById("atajoCategoria").value
             });
             e.target.reset();
             e.target.classList.add("hidden");
-            e.target.classList.remove("grid");
+        });
+
+        document.getElementById("formCompromiso")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            agregarDeudaOCompromiso({
+                nombre: document.getElementById("compNombre").value,
+                tipoInstrumento: document.getElementById("compTipo").value,
+                cuotaMensual: document.getElementById("compCuota").value,
+                saldoTotal: document.getElementById("compSaldo").value,
+                plazoMeses: document.getElementById("compPlazo").value,
+                fechaVencimiento: document.getElementById("compFecha").value,
+                nota: document.getElementById("compNota").value
+            });
+            e.target.reset();
+        });
+
+        document.getElementById("formAhorro")?.addEventListener("submit", (e) => {
+            e.preventDefault();
+            crearPlanAhorro({
+                nombre: document.getElementById("ahorroNombre").value,
+                metaMonto: document.getElementById("ahorroMeta").value,
+                ahorroInicial: document.getElementById("ahorroInicial").value,
+                aporteSugerido: document.getElementById("ahorroAporte").value
+            });
+            e.target.reset();
         });
 
         document.addEventListener("click", (e) => {
-            const btnSelectDeuda = e.target.closest("[data-select-deuda]");
-            const btnUsar = e.target.closest("[data-chip-usar]");
-            const btnDel = e.target.closest("[data-chip-del]");
-            const btnPagar = e.target.closest("[data-pagar]");
-            const btnDeshacer = e.target.closest("[data-deshacer]");
-            const btnCuotaAdj = e.target.closest("[data-cuota-adj]");
-            const btnDelDeuda = e.target.closest("[data-del-deuda]");
-            const btnAbonarAhorro = e.target.closest("[data-abonar-ahorro]");
-            const btnDelAhorro = e.target.closest("[data-del-ahorro]");
-            const btnIcsDeuda = e.target.closest("[data-ics-deuda]");
-            const btnIcsAhorro = e.target.closest("[data-ics-ahorro]");
+            const target = e.target.closest("button");
+            if (!target) return;
 
-            if (btnSelectDeuda) seleccionarDeuda(Number(btnSelectDeuda.dataset.selectDeuda));
-            if (btnUsar) usarChipFrecuente(btnUsar.dataset.chipUsar);
-            if (btnDel) eliminarChipFrecuente(btnDel.dataset.chipDel);
-            if (btnPagar) pagarCompromiso(Number(btnPagar.dataset.pagar));
-            if (btnDeshacer) deshacerPago(Number(btnDeshacer.dataset.deshacer));
-            if (btnDelDeuda) eliminarDeudaLarga(Number(btnDelDeuda.dataset.delDeuda));
-            if (btnCuotaAdj) {
-                const [id, campo, delta] = btnCuotaAdj.dataset.cuotaAdj.split("|");
-                ajustarCuotaDeuda(Number(id), campo, Number(delta));
+            if (target.dataset.chipUsar) usarChipFrecuente(target.dataset.chipUsar);
+            if (target.dataset.chipDel) eliminarChipFrecuente(target.dataset.chipDel);
+            if (target.dataset.selectDeuda) seleccionarDeuda(Number(target.dataset.selectDeuda));
+            if (target.dataset.pagar) pagarCompromiso(Number(target.dataset.pagar));
+            if (target.dataset.deshacer) deshacerPago(Number(target.dataset.deshacer));
+            if (target.dataset.delDeuda) eliminarDeudaLarga(Number(target.dataset.delDeuda));
+            if (target.dataset.abonarAhorro) {
+                const [id, monto] = target.dataset.abonarAhorro.split("|");
+                abonarAhorro(Number(id), Number(monto));
             }
-            if (btnAbonarAhorro) {
-                const [idPlan, monto] = btnAbonarAhorro.dataset.abonarAhorro.split("|");
-                abonarAhorro(Number(idPlan), Number(monto));
-            }
-            if (btnDelAhorro) eliminarPlanAhorro(Number(btnDelAhorro.dataset.delAhorro));
-            if (btnIcsDeuda) {
-                const raw = localStorage.getItem(`macgycash_v11_${JSON.parse(localStorage.getItem("macgycash_v11_active_session") || "{}").uid}`);
-                const st = raw ? JSON.parse(raw) : null;
-                const d = st?.deudas?.find(x => x.id === Number(btnIcsDeuda.dataset.icsDeuda));
-                if (d) descargarRecordatorioICS(`Pago: ${d.nombre}`, d.vence, `Q${Number(d.exigido || 0).toFixed(2)}`);
-            }
-            if (btnIcsAhorro) {
-                const raw = localStorage.getItem(`macgycash_v11_${JSON.parse(localStorage.getItem("macgycash_v11_active_session") || "{}").uid}`);
-                const st = raw ? JSON.parse(raw) : null;
-                const a = st?.ahorros?.find(x => x.id === Number(btnIcsAhorro.dataset.icsAhorro));
-                if (a) descargarRecordatorioICS(`Meta Ahorro: ${a.nombre}`, a.fechaMeta, `Meta Q${Number(a.metaMonto || 0).toFixed(2)}`);
-            }
+            if (target.dataset.delAhorro) eliminarPlanAhorro(Number(target.dataset.delAhorro));
+            if (target.dataset.icsDeuda) descargarRecordatorioICS("Compromiso MacgyCash", target.dataset.icsDeuda);
         });
-
-        document.getElementById("formMovimiento").addEventListener("submit", (e) => {
-            e.preventDefault();
-            const tipo = document.getElementById("movTipo").value;
-            const concepto = document.getElementById("movConcepto").value;
-            const monto = document.getElementById("movMonto").value;
-            registrarMovimiento({
-                tipo,
-                concepto,
-                monto,
-                categoria: tipo === "ingreso" ? "Ingreso Manual" : "Gasto Operativo"
-            });
-            e.target.reset();
-        });
-
-        document.getElementById("btnDeshacerUltimo").addEventListener("click", deshacerUltimoMovimiento);
-        document.getElementById("btnCerrarDia").addEventListener("click", cerrarDia);
 
         iniciarSync();
     </script>
