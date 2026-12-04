@@ -268,6 +268,57 @@
                     <div id="listaMovimientosHoy" class="space-y-2"></div>
                 </section>
             </div>
+            <!-- Meta inDrive con suma rápida -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-white">Meta Diaria inDrive</span>
+                    <span id="textoMetaInDrive" class="font-extrabold text-purple-300">Q0.00 / Q125.00 (0%)</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="barraMetaInDrive" class="bg-[#7B2FF7] h-full transition-all" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-[11px] text-slate-400">Suma rápido al ingreso de hoy:</span>
+                    <button type="button" onclick="window.sumarInDrive?.(25)"
+                        class="text-xs font-bold bg-[#7B2FF7]/30 hover:bg-[#7B2FF7]/50 border border-[#7B2FF7] text-purple-100 px-3 py-1 rounded-lg">
+                        + Q25.00 inDrive
+                    </button>
+                </div>
+            </div>
+
+            <!-- Acumulado de ganancias por día -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 grid grid-cols-3 gap-2 text-center">
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Ganancia Hoy</p>
+                    <p id="kpiGananciaHoy" class="text-sm font-extrabold text-emerald-400">Q0.00</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Prom. / Día</p>
+                    <p id="kpiPromedioGananciaDia" class="text-sm font-extrabold text-blue-300">Q0.00</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Acum. Total</p>
+                    <p id="kpiGananciaAcumuladaTotal" class="text-sm font-extrabold text-purple-300">Q0.00</p>
+                </div>
+            </div>
+
+            <!-- Dashboard de gastos en % (Hoy y Mes) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                    <p class="text-xs font-extrabold text-white mb-2">Gastos Hoy (%)</p>
+                    <div id="dashboardGastosHoy" class="space-y-2"></div>
+                </div>
+                <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5">
+                    <p class="text-xs font-extrabold text-white mb-2">Gastos Acumulados del Mes (%)</p>
+                    <div id="dashboardGastosMes" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Historial de días anteriores -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+                <p class="text-xs font-extrabold text-white">Historial de Días Anteriores</p>
+                <div id="historialDiasAnteriores" class="space-y-2"></div>
+            </div>
 
             <!-- PESTAÑA 2: PAGOS PRÓXIMOS Y TARJETAS -->
             <div id="vistaTodo" class="hidden space-y-4">

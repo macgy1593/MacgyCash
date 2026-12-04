@@ -177,10 +177,10 @@ function mostrarMensajeAuth(texto, esError = true) {
     }
     el.textContent = texto || "";
     el.className = `text-xs rounded-xl px-3 py-2 mt-2 ${!texto
-            ? "hidden"
-            : esError
-                ? "bg-red-500/20 border border-red-500/40 text-red-200"
-                : "bg-emerald-500/20 border border-emerald-500/40 text-emerald-200"
+        ? "hidden"
+        : esError
+            ? "bg-red-500/20 border border-red-500/40 text-red-200"
+            : "bg-emerald-500/20 border border-emerald-500/40 text-emerald-200"
         }`;
 }
 
@@ -982,7 +982,204 @@ export function cerrarDia() {
         `• Ganancia acumulada total: ${formatoQ(corte.gananciaGuardada)}`
     );
 }
+// --- Helpers para inDrive, porcentajes por categoría e historial diario ---
 
+function esMovimientoInDrive(m) {
+    if (!m || m.tipo !== "ingreso") return false;
+    const cat = String(m.categoria || "").toLowerCase();
+    const con = String(m.concepto || "").toLowerCase();
+    return cat.includes("indrive") || cat.includes("indraiver") || con.includes("indrive") || con.includes("indraiver") || con.includes("viaje");
+}
+
+export function sumarIngresoInDriveRapido(monto = 25, concepto = "Viaje inDrive") {
+    registrarMovimiento({
+        tipo: "ingreso",
+        concepto,
+        monto,
+        categoria: "InDrive"
+    });
+}
+
+function calcularPorcentajesGastos(movimientosLista) {
+    const gastos = movimientosLista.filter(m => m.tipo === "gasto");
+    const totalGastos = gastos.reduce((s, m) => s + Number(m.monto || 0), 0);
+
+    const mapa = {};
+    gastos.forEach(g => {
+        const cat = (g.categoria || "Sin categoría").trim();
+        mapa[cat] = (mapa[cat] || 0) + Number(g.monto || 0);
+    });
+
+    const items = Object.entries(mapa)
+        .map(([categoria, monto]) => ({
+            categoria,
+            monto,
+            pct: totalGastos > 0 ? Number(((monto / totalGastos) * 100).toFixed(1)) : 0
+        }))
+        .sort((a, b) => b.monto - a.monto);
+
+    return { totalGastos, items };
+}
+
+function construirHistorialPorDias() {
+    const grupos = {};
+
+    estadoApp.movimientos.forEach(m => {
+        const f = m.fecha || hoyISO();
+        if (!grupos[f]) {
+            grupos[f] = {
+                fecha: f,
+                ingresos: 0,
+                gastos: 0,
+                neto: 0,
+                indrive: 0,
+                movimientos: []
+            };
+        }
+        const monto = Number(m.monto || 0);
+        if (m.tipo === "ingreso") {
+            grupos[f].ingresos += monto;
+            grupos[f].neto += monto;
+            if (esMovimientoInDrive(m)) grupos[f].indrive += monto;
+        } else if (m.tipo === "gasto") {
+            grupos[f].gastos += monto;
+            grupos[f].neto -= monto;
+        }
+        grupos[f].movimientos.push(m);
+    });
+
+    return Object.values(grupos).sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
+function renderizarPanelHoyExtendido() {
+    const hoy = hoyISO();
+    const mes = mesActualYYYYMM();
+
+    // 1. Barra inDrive (incluye categoría InDrive o ingresos de viajes/indrive)
+    const movsHoy = estadoApp.movimientos.filter(m => m.fecha === hoy);
+    const indriveHoy = movsHoy.filter(esMovimientoInDrive).reduce((s, m) => s + Number(m.monto || 0), 0);
+    const pctInDrive = Math.min(100, Math.round((indriveHoy / META_DIARIA_INDRIVE) * 100));
+
+    const barraInDrive = document.getElementById("barraMetaInDrive");
+    const txtInDrive = document.getElementById("textoMetaInDrive");
+    if (barraInDrive) barraInDrive.style.width = `${pctInDrive}%`;
+    if (txtInDrive) txtInDrive.textContent = `${formatoQ(indriveHoy)} / ${formatoQ(META_DIARIA_INDRIVE)} (${pctInDrive}%)`;
+
+    // 2. Acumulado de ganancias por día e histórico
+    const dias = construirHistorialPorDias();
+    const diasAnteriores = dias.filter(d => d.fecha !== hoy);
+    const totalIngresosHist = estadoApp.movimientos.filter(m => m.tipo === "ingreso").reduce((s, m) => s + Number(m.monto || 0), 0);
+    const totalGastosHist = estadoApp.movimientos.filter(m => m.tipo === "gasto").reduce((s, m) => s + Number(m.monto || 0), 0);
+    const gananciaNetaHist = totalIngresosHist - totalGastosHist;
+    const promedioPorDia = dias.length > 0 ? gananciaNetaHist / dias.length : 0;
+
+    const elGanHoy = document.getElementById("kpiGananciaHoy");
+    const elPromDia = document.getElementById("kpiPromedioGananciaDia");
+    const elGanHist = document.getElementById("kpiGananciaAcumuladaTotal");
+
+    const gananciaHoy = calcularBalanceDiario();
+    if (elGanHoy) {
+        elGanHoy.textContent = (gananciaHoy >= 0 ? "+" : "") + formatoQ(gananciaHoy);
+        elGanHoy.className = `text-sm font-extrabold ${gananciaHoy >= 0 ? "text-emerald-400" : "text-[#ff7b78]"}`;
+    }
+    if (elPromDia) {
+        elPromDia.textContent = (promedioPorDia >= 0 ? "+" : "") + formatoQ(promedioPorDia);
+        elPromDia.className = `text-sm font-extrabold ${promedioPorDia >= 0 ? "text-blue-300" : "text-[#ff7b78]"}`;
+    }
+    if (elGanHist) {
+        elGanHist.textContent = (gananciaNetaHist >= 0 ? "+" : "") + formatoQ(gananciaNetaHist);
+        elGanHist.className = `text-sm font-extrabold ${gananciaNetaHist >= 0 ? "text-purple-300" : "text-[#ff7b78]"}`;
+    }
+
+    // 3. Dashboard de gastos en porcentaje (Hoy y Acumulado del Mes)
+    const movsMes = estadoApp.movimientos.filter(m => String(m.fecha || "").startsWith(mes));
+    const statsHoy = calcularPorcentajesGastos(movsHoy);
+    const statsMes = calcularPorcentajesGastos(movsMes);
+
+    const contDashHoy = document.getElementById("dashboardGastosHoy");
+    if (contDashHoy) {
+        if (statsHoy.items.length === 0) {
+            contDashHoy.innerHTML = `<p class="text-xs text-slate-500">Sin gastos registrados hoy (${hoy}).</p>`;
+        } else {
+            contDashHoy.innerHTML = statsHoy.items.map(it => `
+        <div class="space-y-1">
+          <div class="flex justify-between text-xs">
+            <span class="font-bold text-white">${it.categoria}</span>
+            <span class="text-slate-300">${formatoQ(it.monto)} <strong class="text-amber-300">(${it.pct}%)</strong></span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div style="width: ${it.pct}%" class="bg-[#E53935] h-full"></div>
+          </div>
+        </div>
+      `).join("");
+        }
+    }
+
+    const contDashMes = document.getElementById("dashboardGastosMes");
+    if (contDashMes) {
+        if (statsMes.items.length === 0) {
+            contDashMes.innerHTML = `<p class="text-xs text-slate-500">Sin gastos acumulados en ${mes}.</p>`;
+        } else {
+            contDashMes.innerHTML = `
+        <div class="flex justify-between text-[11px] text-slate-400 mb-2">
+          <span>Total mes (${mes}):</span>
+          <strong class="text-white">${formatoQ(statsMes.totalGastos)}</strong>
+        </div>
+        <div class="space-y-2">
+          ${statsMes.items.map(it => `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="font-bold text-white">${it.categoria}</span>
+                <span class="text-slate-300">${formatoQ(it.monto)} <strong class="text-emerald-300">(${it.pct}%)</strong></span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                <div style="width: ${it.pct}%" class="bg-[#7B2FF7] h-full"></div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+        }
+    }
+
+    // 4. Historial de días anteriores
+    const contHistorial = document.getElementById("historialDiasAnteriores");
+    if (contHistorial) {
+        if (diasAnteriores.length === 0) {
+            contHistorial.innerHTML = `<p class="text-xs text-slate-500">Aún no hay días anteriores registrados.</p>`;
+        } else {
+            contHistorial.innerHTML = diasAnteriores.map(d => `
+        <details class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3">
+          <summary class="cursor-pointer list-none flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-white">${d.fecha}</p>
+              <p class="text-[11px] text-slate-400">
+                Ingresos: <span class="text-emerald-400 font-semibold">${formatoQ(d.ingresos)}</span> •
+                Gastos: <span class="text-[#ff7b78] font-semibold">${formatoQ(d.gastos)}</span>
+              </p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-extrabold ${d.neto >= 0 ? "text-emerald-400" : "text-[#ff7b78]"}">
+                ${d.neto >= 0 ? "+" : ""}${formatoQ(d.neto)}
+              </span>
+              <p class="text-[10px] text-purple-300">Ver ${d.movimientos.length} mov. ▼</p>
+            </div>
+          </summary>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1.5">
+            ${d.movimientos.map(m => `
+              <div class="flex items-center justify-between text-[11px] bg-slate-950/70 px-2.5 py-1.5 rounded-lg">
+                <span class="text-slate-200 truncate pr-2">${m.hora || ""} • ${m.concepto} <em class="text-slate-500">(${m.categoria})</em></span>
+                <span class="font-bold shrink-0 ${m.tipo === "ingreso" ? "text-emerald-400" : "text-[#ff7b78]"}">
+                  ${m.tipo === "ingreso" ? "+" : "-"}${formatoQ(m.monto)}
+                </span>
+              </div>
+            `).join("")}
+          </div>
+        </details>
+      `).join("");
+        }
+    }
+}
 export function resetearPlanDiciembre() {
     if (!usuarioActual) return;
     if (confirm(`¿Limpiar todos los datos de ${usuarioActual.nombre} y volver a empezar desde 0?`)) {
