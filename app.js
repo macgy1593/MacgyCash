@@ -17,8 +17,8 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig, FIRESTORE_ENABLED } from "./firebase-config.js?v=4";
 
-const STORAGE_PREFIX = "macgycash_v16_";
-const ACTIVE_SESSION_KEY = "macgycash_v16_active_session";
+const STORAGE_PREFIX = "macgycash_v17_";
+const ACTIVE_SESSION_KEY = "macgycash_v17_active_session";
 const META_DIARIA_INDRIVE = 125.00;
 
 export const DEUDAS_INICIALES = [];
@@ -35,43 +35,229 @@ let deudaSeleccionadaId = null;
 let usuarioActual = null;
 let cerrandoSesionManual = false;
 
-function crearEstadoLimpio() {
+function crearEstadoBaseConHistorial() {
     return {
-        fechaJornadaActiva: hoyISO(),
-        saldoAlSalir: 0,
-        deudas: [],
-        ahorros: [],
-        movimientos: [],
+        fechaJornadaActiva: "2026-12-04",
+        saldoAlSalir: 415,
+        deudas: [
+            {
+                id: 1796402150080,
+                orden: 1,
+                nombre: "Convenio Guadalupana",
+                tipoInstrumento: "prestamo",
+                categoria: "Préstamo",
+                vence: "2026-12-19",
+                saldoTotal: 38575.45,
+                saldoInicial: 38575.45,
+                exigido: 835.35,
+                plazoMeses: 48,
+                cuotasPagadas: 0,
+                cuotasAtrasadas: 0,
+                cuotasPorVencer: 0,
+                estado: "pendiente",
+                nota: "Préstamo 48 cuotas • Cuota mes Q835.35 • Saldo total Q38,575.45"
+            },
+            {
+                id: 1796402577875,
+                orden: 2,
+                nombre: "Tigo",
+                tipoInstrumento: "prestamo",
+                categoria: "Mensual",
+                vence: "2026-12-02",
+                saldoTotal: 340,
+                saldoInicial: 340,
+                exigido: 340,
+                plazoMeses: 1,
+                cuotasPagadas: 0,
+                cuotasAtrasadas: 0,
+                cuotasPorVencer: 1,
+                estado: "pendiente",
+                nota: "Pago mes Q340.00"
+            }
+        ],
+        ahorros: [
+            {
+                id: 1796401853750,
+                nombre: "Cumple Dominic",
+                metaMonto: 500,
+                ahorradoActual: 10,
+                aporteSugerido: 0,
+                fechaMeta: "",
+                creadoEn: "2026-12-04"
+            }
+        ],
+        movimientos: [
+            {
+                id: 1796401853751,
+                tipo: "gasto",
+                concepto: "Ahorro inicial: Cumple Dominic",
+                monto: 10,
+                categoria: "Ahorro",
+                fecha: "2026-12-04",
+                hora: "10:30 a.m."
+            },
+            {
+                id: 1796401810044,
+                tipo: "gasto",
+                concepto: "Gasesosa",
+                monto: 5,
+                categoria: "Comida",
+                fecha: "2026-12-04",
+                hora: "10:30 a.m."
+            },
+            {
+                id: 1796363215705,
+                tipo: "gasto",
+                concepto: "Ahorro inicial: Hormiga Diario",
+                monto: 10,
+                categoria: "Ahorro",
+                fecha: "2026-12-03",
+                hora: "11:46 p.m."
+            },
+            {
+                id: 1796362992911,
+                tipo: "ingreso",
+                concepto: "Viajes",
+                monto: 49,
+                categoria: "Ingreso Manual",
+                fecha: "2026-12-03",
+                hora: "11:43 p.m."
+            },
+            {
+                id: 1796362933693,
+                tipo: "ingreso",
+                concepto: "Viajes",
+                monto: 423,
+                categoria: "Ingreso Manual",
+                fecha: "2026-12-03",
+                hora: "11:42 p.m."
+            },
+            {
+                id: 1796362821447,
+                tipo: "ingreso",
+                concepto: "Bac",
+                monto: 55,
+                categoria: "Ingreso Manual",
+                fecha: "2026-12-03",
+                hora: "11:40 p.m."
+            },
+            {
+                id: 1796362751061,
+                tipo: "gasto",
+                concepto: "Pan",
+                monto: 5,
+                categoria: "Gasto Operativo",
+                fecha: "2026-12-03",
+                hora: "11:39 p.m."
+            },
+            {
+                id: 1796362740713,
+                tipo: "gasto",
+                concepto: "Cigarros",
+                monto: 20.8,
+                categoria: "Gasto Operativo",
+                fecha: "2026-12-03",
+                hora: "11:39 p.m."
+            },
+            {
+                id: 1796362725937,
+                tipo: "gasto",
+                concepto: "Deposito Bac",
+                monto: 25,
+                categoria: "Gasto Operativo",
+                fecha: "2026-12-03",
+                hora: "11:38 p.m."
+            },
+            {
+                id: 1796362713274,
+                tipo: "gasto",
+                concepto: "Indraiver",
+                monto: 55,
+                categoria: "Gasto Operativo",
+                fecha: "2026-12-03",
+                hora: "11:38 p.m."
+            },
+            {
+                id: 1796362694815,
+                tipo: "gasto",
+                concepto: "Gasesosa",
+                monto: 16,
+                categoria: "Gasto Operativo",
+                fecha: "2026-12-03",
+                hora: "11:38 p.m."
+            },
+            {
+                id: 1796362655199,
+                tipo: "gasto",
+                concepto: "Comida del Dia",
+                monto: 100,
+                categoria: "Hormiga",
+                fecha: "2026-12-03",
+                hora: "11:37 p.m."
+            },
+            {
+                id: 1796362637566,
+                tipo: "gasto",
+                concepto: "⛽️ Gasolina",
+                monto: 100,
+                categoria: "Hormiga",
+                fecha: "2026-12-03",
+                hora: "11:37 p.m."
+            },
+            {
+                id: 1796362635859,
+                tipo: "gasto",
+                concepto: "⛽️ Gasolina",
+                monto: 100,
+                categoria: "Hormiga",
+                fecha: "2026-12-03",
+                hora: "11:37 p.m."
+            }
+        ],
         cortesDiarios: [],
-        chipsFrecuentes: []
+        chipsFrecuentes: [
+            {
+                id: "chip_1796402046511",
+                tipo: "gasto",
+                concepto: "Gasolina",
+                monto: 100,
+                categoria: "Gasolina"
+            }
+        ]
     };
 }
 
-let estadoApp = crearEstadoLimpio();
+let estadoApp = crearEstadoBaseConHistorial();
 
 function storageKeyUsuario(uid) {
     return `${STORAGE_PREFIX}${uid}`;
 }
 
 function normalizarEstado(parsed = {}) {
+    const base = crearEstadoBaseConHistorial();
+    const tieneMovs = Array.isArray(parsed.movimientos) && parsed.movimientos.length > 0;
+    const tieneDeudas = Array.isArray(parsed.deudas) && parsed.deudas.length > 0;
+    const tieneAhorros = Array.isArray(parsed.ahorros) && parsed.ahorros.length > 0;
+    const tieneChips = Array.isArray(parsed.chipsFrecuentes) && parsed.chipsFrecuentes.length > 0;
+
     return {
         fechaJornadaActiva: parsed.fechaJornadaActiva || hoyISO(),
-        saldoAlSalir: Number(parsed.saldoAlSalir ?? parsed.fondoInicialHoy ?? 0),
-        deudas: Array.isArray(parsed.deudas) ? parsed.deudas : [],
-        ahorros: Array.isArray(parsed.ahorros) ? parsed.ahorros : [],
-        movimientos: Array.isArray(parsed.movimientos) ? parsed.movimientos : [],
+        saldoAlSalir: Number(parsed.saldoAlSalir ?? parsed.fondoInicialHoy ?? base.saldoAlSalir),
+        deudas: tieneDeudas ? parsed.deudas : (parsed.deudas ? [] : base.deudas),
+        ahorros: tieneAhorros ? parsed.ahorros : (parsed.ahorros ? [] : base.ahorros),
+        movimientos: tieneMovs ? parsed.movimientos : (parsed.movimientos ? [] : base.movimientos),
         cortesDiarios: Array.isArray(parsed.cortesDiarios) ? parsed.cortesDiarios : [],
-        chipsFrecuentes: Array.isArray(parsed.chipsFrecuentes) ? parsed.chipsFrecuentes : []
+        chipsFrecuentes: tieneChips ? parsed.chipsFrecuentes : (parsed.chipsFrecuentes ? [] : base.chipsFrecuentes)
     };
 }
 
 function leerEstadoLocalUsuario(uid) {
     try {
         const raw = localStorage.getItem(storageKeyUsuario(uid));
-        if (!raw) return crearEstadoLimpio();
+        if (!raw) return crearEstadoBaseConHistorial();
         return normalizarEstado(JSON.parse(raw));
     } catch {
-        return crearEstadoLimpio();
+        return crearEstadoBaseConHistorial();
     }
 }
 
@@ -494,7 +680,7 @@ export async function registrarUsuarioFamiliar({ nombre, email, password }) {
         };
 
         usuarioActual = perfil;
-        estadoApp = crearEstadoLimpio();
+        estadoApp = crearEstadoBaseConHistorial();
         await sincronizarEnFirestore(true);
         await activarSesionUsuario(perfil, true);
         mostrarMensajeAuth("");
@@ -521,7 +707,7 @@ export async function cerrarSesionFamiliar() {
     }
 
     usuarioActual = null;
-    estadoApp = crearEstadoLimpio();
+    estadoApp = crearEstadoBaseConHistorial();
     actualizarBadgeUsuario();
     mostrarPantallaAuth(true);
 }
@@ -552,7 +738,6 @@ function verificarCambioDeDia() {
         }
 
         estadoApp.fechaJornadaActiva = hoy;
-        estadoApp.saldoAlSalir = 0;
         return true;
     }
     return false;
@@ -752,19 +937,25 @@ export function agregarDeudaOCompromiso({
     const cuota = Number(cuotaMensual) || 0;
     const esPrestamoLargo = !esTarjeta && meses > 1;
 
-    const saldo = esTarjeta
+    const saldoBruto = esTarjeta
         ? (Number(saldoTotal) > 0 ? Number(saldoTotal) : cuota)
         : esPrestamoLargo
             ? (Number(saldoTotal) > 0 ? Number(saldoTotal) : Number((cuota * meses).toFixed(2)))
             : (Number(saldoTotal) > 0 ? Number(saldoTotal) : cuota);
 
-    if (!nombre || (saldo <= 0 && cuota <= 0)) return;
+    if (!nombre || (saldoBruto <= 0 && cuota <= 0)) return;
 
-    const cuotaEfectiva = cuota > 0 ? cuota : saldo;
-    const saldoEfectivo = saldo > 0 ? saldo : cuotaEfectiva;
-    const pagadas = esPrestamoLargo ? Math.max(0, parseInt(cuotasPagadas, 10) || 0) : 0;
-    const atrasadas = esPrestamoLargo ? Math.max(0, parseInt(cuotasAtrasadas, 10) || 0) : 0;
-    const porVencer = esPrestamoLargo ? Math.max(0, parseInt(cuotasPorVencer, 10) || 0) : 1;
+    const cuotaEfectiva = cuota > 0 ? cuota : saldoBruto;
+    const pagadas = esPrestamoLargo ? Math.max(0, Math.min(meses, parseInt(cuotasPagadas, 10) || 0)) : 0;
+    const atrasadas = esPrestamoLargo ? Math.max(0, Math.min(meses - pagadas, parseInt(cuotasAtrasadas, 10) || 0)) : 0;
+    const porVencer = esPrestamoLargo
+        ? (parseInt(cuotasPorVencer, 10) >= 0 && cuotasPorVencer !== "" && cuotasPorVencer !== undefined
+            ? Math.max(0, Math.min(meses - pagadas - atrasadas, parseInt(cuotasPorVencer, 10) || 0))
+            : Math.max(0, meses - pagadas - atrasadas))
+        : 1;
+
+    const descuentoPagadas = esPrestamoLargo ? pagadas * cuotaEfectiva : 0;
+    const saldoEfectivo = Math.max(0, Number((saldoBruto - descuentoPagadas).toFixed(2)));
 
     const nuevoId = Date.now();
     estadoApp.deudas.push({
@@ -774,8 +965,8 @@ export function agregarDeudaOCompromiso({
         tipoInstrumento: esTarjeta ? "tarjeta" : "prestamo",
         categoria: esTarjeta ? "Tarjeta" : (esPrestamoLargo ? "Préstamo" : "Mensual"),
         vence: fechaVencimiento || hoyISO(),
-        saldoTotal: Number(saldoEfectivo.toFixed(2)),
-        saldoInicial: Number(saldoEfectivo.toFixed(2)),
+        saldoTotal: saldoEfectivo,
+        saldoInicial: Number(saldoBruto.toFixed(2)),
         exigido: Number(cuotaEfectiva.toFixed(2)),
         plazoMeses: meses,
         cuotasPagadas: pagadas,
@@ -785,11 +976,32 @@ export function agregarDeudaOCompromiso({
         nota: (nota || (esTarjeta
             ? `Tarjeta • Pago mínimo mes ${formatoQ(cuotaEfectiva)} • Saldo total ${formatoQ(saldoEfectivo)}`
             : esPrestamoLargo
-                ? `Préstamo ${meses} cuotas • Cuota mes ${formatoQ(cuotaEfectiva)} • Saldo total ${formatoQ(saldoEfectivo)}`
+                ? `Préstamo ${meses} cuotas • ${pagadas} pagadas, ${atrasadas} vencidas • Cuota mes ${formatoQ(cuotaEfectiva)}`
                 : `Pago mes ${formatoQ(cuotaEfectiva)}`)).trim()
     });
 
     deudaSeleccionadaId = nuevoId;
+    persistirEstado();
+}
+
+export function ajustarCuotaDeuda(idDeuda, campo, delta) {
+    const deuda = estadoApp.deudas.find((d) => d.id === idDeuda);
+    if (!deuda || deuda.tipoInstrumento === "tarjeta") return;
+    const total = Math.max(1, Number(deuda.plazoMeses || 1));
+    const cuotaMes = Number(deuda.exigido || 0);
+    const actual = Number(deuda[campo] || 0);
+    const nuevoValor = Math.max(0, Math.min(total, actual + delta));
+    const cambioReal = nuevoValor - actual;
+    if (cambioReal === 0) return;
+
+    deuda[campo] = nuevoValor;
+
+    if (campo === "cuotasPagadas") {
+        deuda.saldoTotal = Math.max(0, Number((deuda.saldoTotal - cambioReal * cuotaMes).toFixed(2)));
+        if (cambioReal > 0 && Number(deuda.cuotasPorVencer || 0) > 0) {
+            deuda.cuotasPorVencer = Math.max(0, Number(deuda.cuotasPorVencer) - cambioReal);
+        }
+    }
     persistirEstado();
 }
 
@@ -990,6 +1202,25 @@ export function renderizarTodo() {
     const elGastosHoy = document.getElementById("kpiGastosHoy");
     if (elGastosHoy) elGastosHoy.textContent = formatoQ(gastosHoy);
 
+    // Próxima deuda y cuánto falta para pagarla
+    const siguiente = estadoApp.deudas.find((d) => d.estado === "pendiente");
+    const elMetaDesc = document.getElementById("kpiProximaMetaDesc");
+    if (elMetaDesc) {
+        if (siguiente) {
+            const falta = Math.max(0, Number(siguiente.exigido || 0) - saldoMano);
+            elMetaDesc.textContent =
+                falta === 0
+                    ? `¡Listo para pago mes de ${siguiente.nombre} (${formatoQ(siguiente.exigido)})!`
+                    : `Próxima deuda: ${siguiente.nombre} (${formatoQ(siguiente.exigido)} • Faltan ${formatoQ(falta)})`;
+        } else {
+            elMetaDesc.textContent =
+                estadoApp.deudas.length === 0
+                    ? "Sin compromisos registrados aún."
+                    : "¡Todos los compromisos del mes cubiertos!";
+        }
+    }
+
+    // Recordatorios
     const alertasRecordatorio = [];
     estadoApp.deudas.filter((d) => d.estado === "pendiente" && d.vence).forEach((d) => {
         const diff = diasHastaFecha(d.vence);
@@ -1030,6 +1261,7 @@ export function renderizarTodo() {
         }
     }
 
+    // Chips frecuentes
     const contIngresos = document.getElementById("chipsIngresos");
     const contGastos = document.getElementById("chipsGastos");
 
@@ -1077,6 +1309,7 @@ export function renderizarTodo() {
                     .join("");
     }
 
+    // Barra meta diaria inDrive
     const movsHoy = estadoApp.movimientos.filter((m) => m.fecha === hoy);
     const indriveHoy = movsHoy.filter(esMovimientoInDrive).reduce((s, m) => s + Number(m.monto || 0), 0);
     const pctInDrive = Math.min(100, Math.round((indriveHoy / META_DIARIA_INDRIVE) * 100));
@@ -1085,6 +1318,7 @@ export function renderizarTodo() {
     if (barraInDrive) barraInDrive.style.width = `${pctInDrive}%`;
     if (txtInDrive) txtInDrive.textContent = `${formatoQ(indriveHoy)} / ${formatoQ(META_DIARIA_INDRIVE)} (${pctInDrive}%)`;
 
+    // Movimientos de hoy
     const contMovHoy = document.getElementById("listaMovimientosHoy");
     if (contMovHoy) {
         contMovHoy.innerHTML =
@@ -1093,6 +1327,7 @@ export function renderizarTodo() {
                 : movsHoy.map(tarjetaMovimientoHTML).join("");
     }
 
+    // Pagos / Tarjetas en pestaña MES
     const cuotasMesPendientes = estadoApp.deudas
         .filter((d) => d.estado === "pendiente")
         .reduce((acc, d) => acc + Number(d.exigido || 0), 0);
@@ -1111,6 +1346,10 @@ export function renderizarTodo() {
                     const abierta = deudaSeleccionadaId === d.id;
                     const esTarjeta = d.tipoInstrumento === "tarjeta";
                     const totalCuotas = Math.max(1, Number(d.plazoMeses || 1));
+                    const pagadas = Math.min(totalCuotas, Number(d.cuotasPagadas || 0));
+                    const atrasadas = Math.min(Math.max(0, totalCuotas - pagadas), Number(d.cuotasAtrasadas || 0));
+                    const porVencer = Math.min(Math.max(0, totalCuotas - pagadas - atrasadas), Number(d.cuotasPorVencer || 0));
+                    const restantes = Math.max(0, totalCuotas - pagadas - atrasadas - porVencer);
                     const rec = etiquetaRecordatorio(d.vence);
 
                     return `
@@ -1123,11 +1362,12 @@ export function renderizarTodo() {
                     ${esTarjeta ? "Tarjeta Crédito" : (totalCuotas > 1 ? `Préstamo ${totalCuotas}m` : "Pago 1 mes")}
                   </span>
                   <span class="text-[11px] ${rec.clase}">${rec.texto}</span>
+                  <span class="text-[10px] text-purple-300 ml-auto">${abierta ? "▲ Ocultar" : "▼ Detallado"}</span>
                 </div>
                 <p class="text-sm font-extrabold text-white mt-1 truncate">${d.nombre}</p>
                 <p class="text-[11px] text-slate-400 truncate">
                   ${esTarjeta ? "Mínimo mes" : "Cuota mes"}: <strong class="text-emerald-300">${formatoQ(d.exigido)}</strong>
-                  ${(totalCuotas > 1 || esTarjeta) ? ` • Saldo total: <strong class="text-indigo-300">${formatoQ(d.saldoTotal)}</strong>` : ""}
+                  ${(totalCuotas > 1 || esTarjeta) ? ` • Saldo restante: <strong class="text-indigo-300">${formatoQ(d.saldoTotal)}</strong>` : ""}
                 </p>
               </button>
 
@@ -1140,6 +1380,77 @@ export function renderizarTodo() {
                         }
               </div>
             </div>
+
+            ${abierta ? `
+              <div class="mt-3 pt-3 border-t border-slate-800 space-y-2.5 text-xs">
+                <div class="grid grid-cols-2 gap-2 bg-slate-950/70 rounded-xl p-2.5 border border-slate-800/80">
+                  <div>
+                    <p class="text-[10px] text-slate-400 uppercase">${esTarjeta ? "Pago Mínimo (Mes)" : "Cuota de Este Mes"}</p>
+                    <p class="text-sm font-extrabold text-emerald-400">${formatoQ(d.exigido)}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-slate-400 uppercase">${esTarjeta ? "Saldo Total Tarjeta" : "Saldo Deuda Restante"}</p>
+                    <p class="text-sm font-extrabold text-indigo-300">${formatoQ(d.saldoTotal)}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Tipo / Plazo</p>
+                    <p class="font-bold text-white">${esTarjeta ? "Tarjeta de Crédito" : `Préstamo (${totalCuotas} ${totalCuotas === 1 ? "mes" : "cuotas"})`}</p>
+                  </div>
+                  <div>
+                    <p class="text-[10px] text-slate-400 uppercase">Fecha Recordatorio</p>
+                    <p class="font-bold text-amber-300">${d.vence || "No definida"}</p>
+                  </div>
+                </div>
+
+                <p class="text-[11px] text-slate-300"><strong class="text-slate-400">Nota:</strong> ${d.nota}</p>
+
+                ${!esTarjeta && totalCuotas > 1 ? `
+                  <div class="grid grid-cols-4 gap-1.5 text-center pt-1">
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg py-1.5">
+                      <p class="text-[9px] text-emerald-300">Pagadas</p>
+                      <p class="font-extrabold text-emerald-400">${pagadas}</p>
+                    </div>
+                    <div class="bg-[#E53935]/15 border border-[#E53935]/40 rounded-lg py-1.5">
+                      <p class="text-[9px] text-red-300">Vencidas</p>
+                      <p class="font-extrabold text-[#ff7b78]">${atrasadas}</p>
+                    </div>
+                    <div class="bg-amber-500/15 border border-amber-500/35 rounded-lg py-1.5">
+                      <p class="text-[9px] text-amber-300">Por Vencer</p>
+                      <p class="font-extrabold text-amber-300">${porVencer}</p>
+                    </div>
+                    <div class="bg-slate-800 border border-slate-700 rounded-lg py-1.5">
+                      <p class="text-[9px] text-slate-400">Restantes</p>
+                      <p class="font-extrabold text-slate-200">${restantes}</p>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
+                    <button type="button" data-cuota-adj="${d.id}|cuotasPagadas|1"
+                      class="bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 font-bold px-2.5 py-1 rounded-lg">
+                      +1 Pagada (-${formatoQ(d.exigido)})
+                    </button>
+                    <button type="button" data-cuota-adj="${d.id}|cuotasAtrasadas|1"
+                      class="bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-red-200 px-2.5 py-1 rounded-lg">
+                      +1 Vencida
+                    </button>
+                    <button type="button" data-cuota-adj="${d.id}|cuotasAtrasadas|-1"
+                      class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 px-2.5 py-1 rounded-lg">
+                      -1 Vencida
+                    </button>
+                  </div>
+                ` : ""}
+
+                <div class="flex items-center justify-between pt-1">
+                  <button type="button" data-ics-deuda="${d.id}"
+                    class="text-[11px] bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-blue-200 font-semibold px-2.5 py-1 rounded-lg">
+                    📅 Recordatorio (.ics)
+                  </button>
+                  <button type="button" data-del-deuda="${d.id}" class="text-[11px] text-red-400 hover:underline">
+                    Eliminar registro
+                  </button>
+                </div>
+              </div>
+            ` : ""}
           </div>
         `;
                 })
@@ -1174,7 +1485,7 @@ export function renderizarTodo() {
                 : prestamosLargos
                     .map(
                         (d) =>
-                            `<div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4"><p class="text-sm font-extrabold text-white">${d.nombre}</p><p class="text-xs text-indigo-300">Saldo total: ${formatoQ(d.saldoTotal)} • Cuota mes: ${formatoQ(d.exigido)}</p></div>`
+                            `<div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4"><p class="text-sm font-extrabold text-white">${d.nombre}</p><p class="text-xs text-indigo-300">Saldo restante: ${formatoQ(d.saldoTotal)} • Cuota mes: ${formatoQ(d.exigido)}</p></div>`
                     )
                     .join("");
     }

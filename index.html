@@ -28,7 +28,7 @@
 
 <body class="min-h-screen bg-[#070b14] text-slate-100 pb-24">
 
-    <!-- PANTALLA DE AUTENTICACIÓN (LOGIN / REGISTRO) -->
+    <!-- PANTALLA DE AUTENTICACIÓN -->
     <div id="pantallaAuth" class="min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-md bg-slate-900/95 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
             <div class="flex items-center justify-between">
@@ -67,7 +67,7 @@
 
                 <div>
                     <label class="block text-[11px] font-bold text-slate-300 mb-1">Correo electrónico</label>
-                    <input id="authEmail" type="email" required placeholder="correo@ejemplo.com"
+                    <input id="authEmail" type="email" required placeholder="macgy1593@gmail.com"
                         class="w-full bg-slate-950 border border-slate-700 focus:border-[#1565C0] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
                 </div>
 
@@ -88,10 +88,9 @@
         </div>
     </div>
 
-    <!-- CONTENEDOR PRINCIPAL DE LA APP -->
+    <!-- CONTENEDOR PRINCIPAL -->
     <div id="appShell" class="hidden max-w-xl mx-auto">
 
-        <!-- ENCABEZADO SUPERIOR -->
         <header
             class="sticky top-0 z-30 bg-gradient-to-r from-[#1565C0] via-[#1e40af] to-[#7B2FF7] px-4 py-3 shadow-lg border-b border-white/10">
             <div class="flex items-center justify-between gap-2">
@@ -127,12 +126,9 @@
             <div id="listaRecordatorios" class="space-y-1.5"></div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PESTAÑA 1: HOY (Solo balance de hoy)                       -->
-        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: HOY -->
         <main id="vistaHoy" class="p-4 space-y-4">
 
-            <!-- Balance exclusivo de Hoy -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
                 <div>
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Balance de Hoy</p>
@@ -141,7 +137,6 @@
                 <span data-bal-hoy class="text-sm font-extrabold text-emerald-400">+Q0.00</span>
             </div>
 
-            <!-- Saldo en Mano + Saldo al Salir + Restante del Día Anterior -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-start justify-between gap-2">
                     <div>
@@ -153,6 +148,11 @@
                         <p id="kpiSaldoAlSalir" class="text-sm font-extrabold text-white">Q0.00</p>
                     </div>
                 </div>
+
+                <p id="kpiProximaMetaDesc"
+                    class="text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2">
+                    Próxima deuda: cargando...
+                </p>
 
                 <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs flex flex-col gap-1">
                     <span class="text-[10px] font-bold uppercase text-slate-400">Disponible del Día Anterior (Final Día
@@ -172,7 +172,6 @@
                 </form>
             </div>
 
-            <!-- Gastos Hoy y Meta Diaria inDrive -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between">
                     <p class="text-[10px] font-bold uppercase text-slate-400">Gastos Hoy</p>
@@ -190,7 +189,6 @@
                 </div>
             </div>
 
-            <!-- Registro Rápido de Movimiento -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-extrabold text-white">Registro Rápido</h2>
@@ -225,7 +223,6 @@
                 </form>
             </div>
 
-            <!-- Atajos Frecuentes -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-extrabold text-white">Atajos Frecuentes</h2>
@@ -268,7 +265,6 @@
                 </div>
             </div>
 
-            <!-- Movimientos de Hoy -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
                 <h2 class="text-sm font-extrabold text-white">Movimientos de Hoy</h2>
                 <div id="listaMovimientosHoy" class="space-y-2"></div>
@@ -276,12 +272,9 @@
 
         </main>
 
-        <!-- ========================================================= -->
-        <!-- PESTAÑA 2: MES / PAGOS & TARJETAS (Solo balance del mes)  -->
-        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: MES -->
         <section id="vistaTodo" class="hidden p-4 space-y-4">
 
-            <!-- Balance exclusivo del Mes -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
                 <div>
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Balance del Mes</p>
@@ -290,7 +283,6 @@
                 <span data-bal-mes class="text-sm font-extrabold text-blue-300">+Q0.00</span>
             </div>
 
-            <!-- Pagos / Tarjetas + Total Acumulado Día a Día a un lado -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5">
                     <p class="text-[10px] font-bold uppercase text-slate-400">Pagos / Tarjetas (Mes)</p>
@@ -302,7 +294,6 @@
                 </div>
             </div>
 
-            <!-- Nuevo Compromiso / Tarjeta / Préstamo -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <h2 class="text-sm font-extrabold text-white">Pagos / Tarjetas</h2>
@@ -326,7 +317,15 @@
                             class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
                         <input id="compSaldo" type="number" step="0.01" min="0" placeholder="Saldo Total Q"
                             class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
-                        <input id="compPlazo" type="number" min="1" placeholder="Cuotas (meses)"
+                        <input id="compPlazo" type="number" min="1" placeholder="Total cuotas"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input id="compPagadas" type="number" min="0" placeholder="Ya pagadas"
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="compVencidas" type="number" min="0" placeholder="Vencidas / Atr."
+                            class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+                        <input id="compPorVencer" type="number" min="0" placeholder="Por vencer"
                             class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -344,7 +343,6 @@
                 <div id="listaDeudasMobile" class="space-y-2.5"></div>
             </div>
 
-            <!-- Historial de Movimientos -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
                 <h2 class="text-sm font-extrabold text-white">Todos los Movimientos</h2>
                 <div id="listaMovimientosTodos" class="space-y-2"></div>
@@ -352,12 +350,9 @@
 
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PESTAÑA 3: LARGAS (Solo balance de largo plazo)           -->
-        <!-- ========================================================= -->
+        <!-- PESTAÑA 3: LARGAS -->
         <section id="vistaLargas" class="hidden p-4 space-y-4">
 
-            <!-- Balance exclusivo de Largo Plazo -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
                 <div>
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Balance Largo Plazo</p>
@@ -383,12 +378,9 @@
 
         </section>
 
-        <!-- ========================================================= -->
-        <!-- PESTAÑA 4: AHORROS & RESUMEN (Ganancias + % Gastos/Ing.)  -->
-        <!-- ========================================================= -->
+        <!-- PESTAÑA 4: RESUMEN -->
         <section id="vistaAhorros" class="hidden p-4 space-y-4">
 
-            <!-- Ganancia Hoy / Promedio Día / Acumulado Total -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 grid grid-cols-3 gap-2 text-center">
                 <div>
                     <p class="text-[10px] text-slate-400 uppercase">Ganancia Hoy</p>
@@ -404,19 +396,16 @@
                 </div>
             </div>
 
-            <!-- Consolidado de Gastos Diarios (% sobre ingresos del día) -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
                 <h2 class="text-sm font-extrabold text-white">Consolidado Gastos Diarios (% de Ingresos)</h2>
                 <div id="consolidadoGastosDia" class="space-y-2"></div>
             </div>
 
-            <!-- Acumulado de Gastos del Mes (% sobre ingresos del mes) -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-2.5">
                 <h2 class="text-sm font-extrabold text-white">Acumulado Gastos del Mes (% de Ingresos)</h2>
                 <div id="acumuladoGastosMes" class="space-y-2"></div>
             </div>
 
-            <!-- Planes de Ahorro -->
             <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
                     <div>
@@ -453,7 +442,7 @@
 
         </section>
 
-        <!-- BARRA DE NAVEGACIÓN INFERIOR -->
+        <!-- NAVEGACIÓN INFERIOR -->
         <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 px-2 py-1.5">
             <div class="max-w-xl mx-auto flex items-center gap-1 text-[11px]">
                 <button type="button" id="tabBtnHoy"
@@ -491,6 +480,7 @@
             agregarChipFrecuente,
             eliminarChipFrecuente,
             agregarDeudaOCompromiso,
+            ajustarCuotaDeuda,
             pagarCompromiso,
             deshacerPago,
             eliminarDeudaLarga,
@@ -499,7 +489,7 @@
             abonarAhorro,
             eliminarPlanAhorro,
             descargarRecordatorioICS
-        } from "./app.js?v=16";
+        } from "./app.js?v=17";
 
         let modoRegistro = false;
         const btnModoLogin = document.getElementById("btnModoLogin");
@@ -585,6 +575,9 @@
                 cuotaMensual: document.getElementById("compCuota").value,
                 saldoTotal: document.getElementById("compSaldo").value,
                 plazoMeses: document.getElementById("compPlazo").value,
+                cuotasPagadas: document.getElementById("compPagadas").value,
+                cuotasAtrasadas: document.getElementById("compVencidas").value,
+                cuotasPorVencer: document.getElementById("compPorVencer").value,
                 fechaVencimiento: document.getElementById("compFecha").value,
                 nota: document.getElementById("compNota").value
             });
@@ -609,6 +602,10 @@
             if (target.dataset.chipUsar) usarChipFrecuente(target.dataset.chipUsar);
             if (target.dataset.chipDel) eliminarChipFrecuente(target.dataset.chipDel);
             if (target.dataset.selectDeuda) seleccionarDeuda(Number(target.dataset.selectDeuda));
+            if (target.dataset.cuotaAdj) {
+                const [id, campo, delta] = target.dataset.cuotaAdj.split("|");
+                ajustarCuotaDeuda(Number(id), campo, Number(delta));
+            }
             if (target.dataset.pagar) pagarCompromiso(Number(target.dataset.pagar));
             if (target.dataset.deshacer) deshacerPago(Number(target.dataset.deshacer));
             if (target.dataset.delDeuda) eliminarDeudaLarga(Number(target.dataset.delDeuda));
